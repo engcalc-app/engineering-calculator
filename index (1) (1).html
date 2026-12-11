@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Engineering Toolbox">
+<title>Engineering Toolbox</title>
+<style>
+:root{--bg:#000;--cd:#08090b;--ink:#eef3fa;--mu:#7d8898;--k:#1a1d23;--kf:#111418;--op:#16273b;--ac:#ff8a4c;--at:#1a0d03;--ln:#262b33;--gl:#6fa8e014;--er:#ff8b7d;--ok:#5ad89c;--bl:#70b5ff;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{max-width:460px;margin:0 auto;padding:10px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.top,.si{display:flex;gap:6px;margin-bottom:8px;align-items:center}
+.top{flex-wrap:wrap}
+.si{overflow-x:auto;margin-bottom:6px;scrollbar-width:none}
+.chip{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:4px;border:1px solid var(--ln);background:var(--cd);color:var(--ink);border-radius:999px;padding:7px 11px;min-height:32px;font:600 12px system-ui,sans-serif;cursor:pointer}
+.chip svg{width:15px;height:15px;display:block;pointer-events:none}
+.chip.on{background:var(--ac);border-color:var(--ac);color:var(--at)}
+.top .chip.ml{margin-left:auto}
+.disp{background-color:var(--cd);background-image:linear-gradient(var(--gl) 1px,transparent 1px),linear-gradient(90deg,var(--gl) 1px,transparent 1px);background-size:14px 14px;border:1px solid var(--ln);border-radius:20px;padding:10px 14px 12px;margin-bottom:8px}
+#hist{max-height:72px;overflow-y:auto;font-size:12px;color:var(--mu)}
+#hist div{display:flex;justify-content:space-between;gap:10px;padding:1px 0}
+#hist .e{cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hist b{cursor:pointer;color:var(--ink);font-weight:600;white-space:nowrap}
+#in{width:100%;border:0;outline:0;background:transparent;color:var(--ink);font-size:20px;padding:6px 0;text-align:right}
+#in:focus-visible{box-shadow:0 2px 0 var(--ac)}
+#res,.outv{font-size:30px;font-weight:600;text-align:right;min-height:40px;overflow-x:auto;white-space:nowrap}
+#res.err{color:var(--er);font-size:15px;font-weight:500;white-space:normal}
+#sub{font-size:12px;color:var(--mu);text-align:right;min-height:17px;overflow-x:auto;white-space:nowrap}
+.pad{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.k{border:0;border-radius:16px;height:46px;background:var(--k);color:var(--ink);font:600 17px system-ui,sans-serif;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.k:active{transform:scale(.93);filter:brightness(1.4)}
+.k:focus-visible,.chip:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+.k.f{background:var(--kf);box-shadow:inset 0 0 0 1px var(--ln);font-weight:500;font-size:14px}
+.k.o{background:var(--op);font-size:20px}
+.k.eq{background:var(--ac);border-color:var(--ac);color:var(--at);font-size:22px}
+.k.on{outline:2px solid var(--ac)}
+.sel,.cvin{width:100%;padding:10px;border-radius:12px;border:1px solid var(--ln);background:var(--k);color:var(--ink);font:15px system-ui,sans-serif;margin-top:8px}
+.row{display:flex;gap:8px;align-items:center}
+.row .sel{flex:1;min-width:0}
+.row .chip{margin-top:8px;padding:10px 12px}
+.row .cvin{flex:1;min-width:0}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+.tabs button{border:0;border-radius:999px;padding:8px 6px;background:var(--cd);color:var(--mu);font:600 12.5px system-ui,sans-serif;cursor:pointer;box-shadow:inset 0 0 0 1px var(--ln);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.tabs button.on{background:var(--ac);color:var(--at);box-shadow:none}
+.tabs button:focus-visible{outline:2px solid var(--ac)}
+.rrow{display:flex;align-items:center;gap:8px}
+.rrow #res{flex:1;min-width:0}
+.mu{color:var(--mu);font-size:12px;margin:2px 0 8px}
+code{background:var(--k);padding:1px 5px;border-radius:5px}
+.card{border:1px solid var(--ln);border-radius:16px;background:rgba(17,20,24,.75);margin-bottom:8px;overflow:hidden}
+.card-h{display:flex;align-items:center;gap:8px;padding:11px 12px;cursor:pointer;user-select:none}
+.card-h h3{margin:0;font-size:14.5px;flex:1}
+.badge{font:600 10.5px system-ui,sans-serif;padding:2px 7px;border-radius:999px;background:var(--op);color:#8ec5ff}
+.badge.rf{background:#2d1a0e;color:var(--ac)}
+.card-b{padding:0 12px 12px;border-top:1px dashed var(--ln)}
+.seg{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.fg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
+.fg.one{grid-template-columns:1fr}
+.fg label{font-size:12px;color:var(--mu)}
+.fg .cvin,.fg .sel{margin-top:4px}
+.fml{font-size:12px;color:#9db2cc;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:6px 9px;margin-top:8px;overflow-x:auto;white-space:nowrap}
+.edu{font-size:12px;color:var(--ink);background:var(--bg);border-left:2px solid var(--ac);padding:7px 10px;margin-top:8px;border-radius:0 10px 10px 0;line-height:1.5}
+.edu div{margin-bottom:3px}
+.edu b{color:var(--ac);font-weight:600}
+.rr{display:flex;align-items:center;gap:6px;padding:6px 0;border-top:1px dashed var(--ln)}
+.rr span{color:var(--mu);min-width:78px;flex:none;font-size:12.5px}
+.rr b{flex:1;font-size:16px;word-break:break-word}
+.rr .chip{padding:5px 9px;min-height:28px;font-size:11.5px}
+.errt{color:var(--er);font-size:12.5px;margin-top:8px}
+.sw{display:flex;gap:4px;height:24px;margin:8px 0}
+.sw i{flex:1;border-radius:6px;box-shadow:inset 0 0 0 1px #fff3}
+#cvs,#smithCvs{width:100%;height:260px;display:block;margin-top:8px;border-radius:12px;background:#000;border:1px solid var(--ln);touch-action:none}
+#smithCvs{height:280px}
+.tbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;align-items:center}
+.tbar .cvin{margin-top:0;flex:1;min-width:130px;padding:8px 11px;font-size:13.5px}
+.favs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+dialog{width:min(92vw,420px);max-height:80vh;padding:0;border:1px solid var(--ln);border-radius:20px;background:var(--cd);color:var(--ink);overflow:hidden}
+dialog::backdrop{background:#000a}
+.dg{padding:12px 14px;max-height:80vh;overflow-y:auto}
+.dh{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.dh b{flex:1}
+.hr{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px dashed var(--ln)}
+.hr .e{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mu);cursor:pointer}
+.ex{display:flex;flex-wrap:wrap;gap:6px}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,12px);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font:600 13px system-ui,sans-serif;opacity:0;pointer-events:none;z-index:9;transition:opacity .2s,transform .2s}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){
+.k{transition:transform .18s cubic-bezier(.2,.8,.2,1),filter .25s}
+.chip{transition:background-color .2s,color .2s,transform .18s}
+.chip:active{transform:scale(.94)}
+#hist{scroll-behavior:smooth}
+#res{transition:font-size .15s}
+#calc,#conv,#sch,#plot{animation:pop .22s cubic-bezier(.2,.8,.2,1)}
+#hist div:last-child,#res.pop{animation:pop .28s cubic-bezier(.2,.8,.2,1)}}
+</style>
+</head>
+<body>
+<div class="app">
+ <div class="top">
+  <button class="chip" id="bA"></button><button class="chip" id="bF"></button><button class="chip" id="bD"></button>
+  <button class="chip" id="bK" title="Системная клавиатура" aria-label="Системная клавиатура"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></button>
+  <button class="chip" id="bV" aria-label="Виброотклик" title="Виброотклик"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="4" width="10" height="16" rx="2"/><path d="M3 9v6M21 9v6"/></svg></button>
+  <button class="chip" id="bH" aria-label="История" title="История"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>
+  <button class="chip ml" id="bL" aria-label="Language" title="RU / EN">RU</button>
+  <button class="chip" id="bQ" aria-label="Справка" title="Справка">?</button>
+ </div>
+ <nav class="tabs" id="tabs" aria-label="Разделы">
+  <button class="on" data-t="calc" id="tCalc">Калькулятор</button>
+  <button data-t="sch" id="tSch">Инструменты</button>
+  <button data-t="plot" id="tPlot">График</button>
+  <button data-t="conv" id="tConv">Конвертер</button>
+ </nav>
+ <div id="calc">
+  <div class="disp mono">
+   <div id="hist"></div>
+   <input id="in" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Выражение" placeholder="0">
+   <div class="rrow"><button class="chip" id="bC" aria-label="Копировать результат" title="Копировать"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button><div id="res">0</div></div>
+   <div id="sub"></div>
+  </div>
+  <div class="si" id="si"></div>
+  <div class="si" id="cx"></div>
+  <div class="pad" id="pad"></div>
+ </div>
+ <div id="sch" class="disp" hidden>
+  <div class="tbar">
+   <input class="cvin" id="tFind" autocomplete="off" spellcheck="false" placeholder="Поиск инструмента...">
+   <button class="chip on" data-cat="all" id="fAll">Все</button>
+   <button class="chip" data-cat="toe" id="fToe">ТОЭ</button>
+   <button class="chip" data-cat="rf" id="fRf">Радио</button>
+  </div>
+  <div id="schList"></div>
+ </div>
+ <div id="plot" class="disp" hidden>
+  <div class="seg" style="margin-top:0;margin-bottom:8px">
+   <button class="chip on" id="pmFx">y = f(x)</button>
+   <button class="chip" id="pmBode">АЧХ / ФЧХ (Bode)</button>
+  </div>
+  <div id="plotFxBox">
+   <input class="cvin mono" id="pf" value="sin(x); cos(x)" aria-label="f(x)" autocomplete="off" spellcheck="false">
+   <div class="row">
+    <input class="cvin mono" id="px0" value="-10" aria-label="X min">
+    <input class="cvin mono" id="px1" value="10" aria-label="X max">
+    <button class="chip" id="pg">Построить</button>
+    <button class="chip" id="pPng" title="PNG" aria-label="PNG">PNG</button>
+   </div>
+  </div>
+  <div id="plotBodeBox" hidden>
+   <div class="fg" style="margin-top:0">
+    <label id="bTypeL">Тип цепи<select class="sel" id="bType"><option value="lpf">RC ФНЧ / LPF</option><option value="hpf">RC ФВЧ / HPF</option><option value="rlc">RLC Полосовой / Bandpass</option></select></label>
+    <label>R (Ω)<input class="cvin mono" id="bR" value="1k"></label>
+    <label>C (F)<input class="cvin mono" id="bCval" value="100n"></label>
+    <label>L (H)<input class="cvin mono" id="bLval" value="1m"></label>
+   </div>
+   <div class="row" style="margin-top:6px"><button class="chip" id="bDraw">Построить АЧХ/ФЧХ</button><button class="chip" id="bPng">PNG</button></div>
+  </div>
+  <canvas id="cvs"></canvas>
+  <div class="mu mono" id="pi">Проведите пальцем по графику</div>
+  <div class="mu mono" id="pStats"></div>
+ </div>
+ <div id="conv" class="disp" hidden>
+  <select class="sel" id="cat" aria-label="Величина"></select>
+  <input class="cvin mono" id="cv" value="1" inputmode="text" aria-label="Значение">
+  <div class="row"><select class="sel" id="ua" aria-label="Из"></select><button class="chip" id="sw" aria-label="Поменять местами"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3l4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16"/></svg></button><select class="sel" id="ub" aria-label="В"></select></div>
+  <div class="rrow" style="margin-top:8px">
+   <button class="chip" id="cvFav" title="В избранное" aria-label="В избранное">★</button>
+   <button class="chip" id="cvCopy" title="Копировать" aria-label="Копировать"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+   <div class="outv mono" id="out" style="flex:1">—</div>
+  </div>
+  <div class="favs" id="cvFavs"></div>
+ </div>
+</div>
+<dialog id="hd"><div class="dg"><div class="dh"><b id="hTitle">История</b><button class="chip" id="hClr">Очистить</button><button class="chip" id="hX" aria-label="Закрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div><div id="hl"></div></div></dialog>
+<dialog id="hp"><div class="dg"><div class="dh"><b id="pTitle">Шпаргалка</b><button class="chip" id="pX" aria-label="Закрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div><p class="mu" id="pBody"></p><p class="mu" id="pTry"></p><div class="ex"><button class="chip" data-x="par(1k, 2.2k)">par(1k, 2.2k)</button><button class="chip" data-x="3+4j">3+4j</button><button class="chip" data-x="10∠30">10∠30</button><button class="chip" data-x="deriv(sin(x), 0)">deriv(sin(x), 0)</button><button class="chip" data-x="integ(x^2, 0, 3)">integ(x^2, 0, 3)</button></div></div></dialog>
+<div id="toast" role="status"></div>
+<script>
+const $=i=>document.getElementById(i),inp=$('in'),res=$('res'),sub=$('sub'),hs=$('hist'),pad=$('pad');
+const SVG_COPY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+let lang='ru',vib=true,ag='DEG',fm='AUTO',dg=10,ans=0,mem=0,vars={},hist=[],cvFavs=[],done=false,sec=false,curTab='calc',toolCat='all',plotMode='fx';
+try{({lang=lang,vib=vib,ag=ag,fm=fm,dg=dg,ans=ans,mem=mem,vars=vars,hist=hist,cvFavs=cvFavs}=JSON.parse(localStorage.getItem('ecalc')||'{}'));ans=ans??0;mem=mem??0;if(!Array.isArray(hist))hist=[];if(!Array.isArray(cvFavs))cvFavs=[];if(lang!=='ru'&&lang!=='en')lang='ru'}catch(e){}
+const save=()=>{try{localStorage.setItem('ecalc',JSON.stringify({lang,vib,ag,fm,dg,ans,mem,vars,cvFavs,hist:hist.filter(h=>[].concat(h.v).every(isFinite))}))}catch(e){}};
+
+const TX={
+ ru:{title:'Engineering Toolbox',appTitle:'Toolbox',dig:' зн.',tabs:['Калькулятор','Инструменты','График','Конвертер'],
+  kb:'Системная клавиатура',vib:'Виброотклик',hist:'История',help:'Справка',copy:'Копировать',clr:'Очистить',empty:'Пока пусто',
+  copied:'Скопировано',copyFail:'Не удалось скопировать',nothing:'Нечего копировать',polar:'Полярная: ',err:'Ошибка',
+  build:'Построить',bodeBtn:'АЧХ / ФЧХ (Bode)',bodeDraw:'Построить АЧХ/ФЧХ',plotDrag:'Проведите пальцем по графику (через ; для 2+ графиков)',bodeDrag:'Проведите по графику: оранжевый |H| дБ, синий φ°',angles:'углы: ',undef:'y не определён',badX:'Проверьте диапазон X (min < max)',noPts:'Нет значений на этом промежутке',
+  consts:'Константы',toCalc:'В калькулятор',toPlot:'На график',toBode:'АЧХ/ФЧХ',bands:['4 полосы','5 полос'],bandLabs4:['1-я цифра','2-я цифра','Множитель','Допуск'],bandLabs5:['1-я цифра','2-я цифра','3-я цифра','Множитель','Допуск'],
+  findPh:'Поиск инструмента...',cats:['Все','ТОЭ','Радио'],
+  given:'Дано:',formula:'Формула:',calcStep:'Расчёт:',note:'Вывод:',
+  guide:'Приставки: <code>4.7k</code> <code>100n</code> <code>2.2µ</code>. В полях схем можно писать единицы: <code>10 кОм</code>, <code>100 нФ</code>, <code>13.56 МГц</code>. Комплексные: <code>3+4j</code>, <code>10∠30</code>. Анализ: <code>deriv(x^2, 3)</code>, <code>integ(x^2, 0, 1)</code>, <code>solve(x^2-4, 1)</code>.',
+  tryTxt:'Попробуйте:',
+  eFact:'n! — только для целых n ≥ 0',eReal:'Здесь нужно вещественное число',eChar:'Неизвестный символ «',eEnd:'Выражение не закончено',eEmpty:'Пустые скобки «()»',ePar:'Не хватает «)»',eCall:'После {f} нужны скобки',eName:'Неизвестное имя «',eOp:'Неожиданный символ «',eTail:'Лишний символ',eBusy:'Имя «{n}» занято',eDom:'Вне области определения',eArg:'Неверное число аргументов для {f}',eDiv0:'Деление на ноль',eSolve:'Корень не сошёлся от этой начальной точки',ePos:'Значения должны быть > 0',eRPos:'Сопротивление должно быть > 0',eNonNeg:'Значение не может быть < 0',eExact2:'Введите ровно 2 величины из U, I, R, P',eUnit:'Несовместимая единица «{u}» (ожидается {d})',
+  AU:{DEG:'°',RAD:' рад',GRAD:' град'},
+  PFX:{'-12':'п','-9':'н','-6':'мк','-3':'м',0:'',3:'к',6:'М',9:'Г',12:'Т'}},
+ en:{title:'Engineering Toolbox',appTitle:'Toolbox',dig:' sig',tabs:['Calc','Toolbox','Plot','Convert'],
+  kb:'System keyboard',vib:'Haptics',hist:'History',help:'Quick guide',copy:'Copy',clr:'Clear',empty:'No history yet',
+  copied:'Copied',copyFail:'Copy failed',nothing:'Nothing to copy',polar:'Polar: ',err:'Error',
+  build:'Plot',bodeBtn:'Bode (Mag / Phase)',bodeDraw:'Plot Bode',plotDrag:'Drag across plot (use ; for multiple functions)',bodeDrag:'Drag plot: orange |H| dB, blue phase°',angles:'angles: ',undef:'y undefined',badX:'Check X range (min < max)',noPts:'No valid points in range',
+  consts:'Constants',toCalc:'To Calc',toPlot:'To Plot',toBode:'Bode Plot',bands:['4 bands','5 bands'],bandLabs4:['1st digit','2nd digit','Multiplier','Tolerance'],bandLabs5:['1st digit','2nd digit','3rd digit','Multiplier','Tolerance'],
+  findPh:'Search tools...',cats:['All','Circuits','RF'],
+  given:'Given:',formula:'Formula:',calcStep:'Steps:',note:'Summary:',
+  guide:'SI suffixes: <code>4.7k</code> <code>100n</code> <code>2.2µ</code>. Circuit inputs also accept units like <code>10 kΩ</code>, <code>100 nF</code>, <code>13.56 MHz</code>. Complex: <code>3+4j</code>, <code>10∠30</code>. Calculus: <code>deriv(x^2, 3)</code>, <code>integ(x^2, 0, 1)</code>, <code>solve(x^2-4, 1)</code>.',
+  tryTxt:'Try:',
+  eFact:'n! requires integer n ≥ 0',eReal:'Real number required here',eChar:'Unknown character “',eEnd:'Unexpected end of expression',eEmpty:'Empty parentheses “()”',ePar:'Missing “)”',eCall:'Parentheses required after {f}',eName:'Unknown name “',eOp:'Unexpected token “',eTail:'Trailing tokens',eBusy:'Name “{n}” is reserved',eDom:'Out of domain',eArg:'Invalid argument count for {f}',eDiv0:'Division by zero',eSolve:'Root did not converge from initial guess',ePos:'Values must be > 0',eRPos:'Resistance must be > 0',eNonNeg:'Value cannot be < 0',eExact2:'Enter exactly 2 values from U, I, R, P',eUnit:'Incompatible unit “{u}” (expected {d})',
+  AU:{DEG:'°',RAD:' rad',GRAD:' grad'},
+  PFX:{'-12':'p','-9':'n','-6':'µ','-3':'m',0:'',3:'k',6:'M',9:'G',12:'T'}}
+};
+const T=k=>TX[lang][k];
+
+/* ---------- математика и строгий парсер ---------- */
+const toR=x=>ag=='DEG'?x*Math.PI/180:ag=='GRAD'?x*Math.PI/200:x,
+fromR=x=>ag=='DEG'?x*180/Math.PI:ag=='GRAD'?x*200/Math.PI:x,
+cl=r=>Math.abs(r)<1e-14?0:r;
+const fact=n=>{if(n<0||n%1)throw Error(T('eFact'));if(n>170)return Infinity;let r=1;for(let i=2;i<=n;i++)r*=i;return r};
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a};
+const F={sin:x=>cl(Math.sin(toR(x))),cos:x=>cl(Math.cos(toR(x))),
+tan:x=>{const r=toR(x);return Math.abs(Math.cos(r))<1e-14?Infinity:cl(Math.tan(r))},
+asin:x=>{if(Math.abs(x)>1)throw Error(T('eDom'));return fromR(Math.asin(x))},
+acos:x=>{if(Math.abs(x)>1)throw Error(T('eDom'));return fromR(Math.acos(x))},
+atan:x=>fromR(Math.atan(x)),atan2:(y,x)=>fromR(Math.atan2(y,x)),
+sinh:Math.sinh,cosh:Math.cosh,tanh:Math.tanh,asinh:Math.asinh,
+acosh:x=>{if(x<1)throw Error(T('eDom'));return Math.acosh(x)},
+atanh:x=>{if(Math.abs(x)>=1)throw Error(T('eDom'));return Math.atanh(x)},
+ln:x=>Math.log(x),log:x=>Math.log10(x),log2:x=>Math.log2(x),exp:Math.exp,sqrt:x=>Math.sqrt(x),cbrt:Math.cbrt,abs:Math.abs,
+floor:Math.floor,ceil:Math.ceil,round:Math.round,sign:Math.sign,fact,gcd,
+lcm:(a,b)=>a===0||b===0?0:Math.abs(a*b)/gcd(a,b),
+root:(x,n)=>{if(n===0)throw Error(T('eDiv0'));if(x<0&&n%2===0)throw Error(T('eDom'));return x<0&&n%2?-Math.pow(-x,1/n):Math.pow(x,1/n)},
+mod:(a,b)=>{if(b===0)throw Error(T('eDiv0'));return a-b*Math.floor(a/b)},
+min:Math.min,max:Math.max,hypot:Math.hypot,
+ncr:(n,r)=>{if(n<0||r<0||n%1||r%1||r>n)throw Error(T('eDom'));return Math.round(fact(n)/(fact(r)*fact(n-r)))},
+npr:(n,r)=>{if(n<0||r<0||n%1||r%1||r>n)throw Error(T('eDom'));return Math.round(fact(n)/fact(n-r))},
+par:(...a)=>a.some(x=>x===0)?0:1/a.reduce((s,x)=>s+1/x,0),
+db:x=>{if(x<=0)throw Error(T('eDom'));return 20*Math.log10(x)},
+dbp:x=>{if(x<=0)throw Error(T('eDom'));return 10*Math.log10(x)},
+rad:x=>x*Math.PI/180,deg:x=>x*180/Math.PI,
+mean:(...a)=>a.reduce((s,x)=>s+x,0)/a.length,
+std:(...a)=>{const m=a.reduce((s,x)=>s+x,0)/a.length;return Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/a.length)},
+det2:(a,b,c,d)=>a*d-b*c,
+det3:(a,b,c,d,e,f,g,h,i)=>a*(e*i-f*h)-b*(d*i-f*g)+c*(d*h-e*g)};
+const ARITY={sin:[1,1],cos:[1,1],tan:[1,1],asin:[1,1],acos:[1,1],atan:[1,1],atan2:[2,2],sinh:[1,1],cosh:[1,1],tanh:[1,1],asinh:[1,1],acosh:[1,1],atanh:[1,1],ln:[1,1],log:[1,1],log2:[1,1],exp:[1,1],sqrt:[1,1],cbrt:[1,1],abs:[1,1],floor:[1,1],ceil:[1,1],round:[1,1],sign:[1,1],fact:[1,1],gcd:[2,2],lcm:[2,2],root:[2,2],mod:[2,2],min:[1,99],max:[1,99],hypot:[1,99],ncr:[2,2],npr:[2,2],par:[1,99],db:[1,1],dbp:[1,1],rad:[1,1],deg:[1,1],mean:[1,99],std:[1,99],det2:[4,4],det3:[9,9],arg:[1,1],conj:[1,1],re:[1,1],im:[1,1]};
+const K={pi:Math.PI,e:Math.E,j:[0,1],i:[0,1],get ans(){return ans},get mem(){return mem},g:9.80665,c:299792458,h:6.62607015e-34,kB:1.380649e-23,NA:6.02214076e23,q:1.602176634e-19,eps0:8.8541878128e-12,mu0:1.25663706212e-6,R:8.314462618,G:6.6743e-11};
+const SI={p:1e-12,n:1e-9,u:1e-6,'µ':1e-6,'μ':1e-6,m:1e-3,k:1e3,M:1e6,G:1e9,T:1e12};
+const PX={'-12':'p','-9':'n','-6':'µ','-3':'m',0:'',3:'k',6:'M',9:'G',12:'T'};
+
+const Z=x=>typeof x=='number'?[x,0]:x;
+const R=x=>{if(typeof x!='number')throw Error(T('eReal'));return x};
+const N=z=>{let[a,b]=z;if(Math.abs(b)<=1e-14*Math.abs(a))return a;if(Math.abs(a)<=1e-14*Math.abs(b))a=0;return[a,b]};
+const neg=x=>typeof x=='number'?-x:[-x[0],-x[1]];
+const add=(x,y)=>{if(typeof x=='number'&&typeof y=='number')return x+y;x=Z(x);y=Z(y);return N([x[0]+y[0],x[1]+y[1]])};
+const minus=(x,y)=>add(x,neg(y));
+const mul=(x,y)=>{if(typeof x=='number'&&typeof y=='number')return x*y;x=Z(x);y=Z(y);return N([x[0]*y[0]-x[1]*y[1],x[0]*y[1]+x[1]*y[0]])};
+const div=(x,y)=>{if(typeof x=='number'&&typeof y=='number'){if(y===0)throw Error(T('eDiv0'));return x/y}x=Z(x);y=Z(y);const d=y[0]*y[0]+y[1]*y[1];if(d===0)throw Error(T('eDiv0'));return N([(x[0]*y[0]+x[1]*y[1])/d,(x[1]*y[0]-x[0]*y[1])/d])};
+const cexp=z=>{const m=Math.exp(z[0]);return[m*Math.cos(z[1]),m*Math.sin(z[1])]};
+const cln=z=>{if(z[0]===0&&z[1]===0)throw Error(T('eDom'));return[Math.log(Math.hypot(z[0],z[1])),Math.atan2(z[1],z[0])]};
+const pow=(x,y)=>{if(typeof x=='number'&&typeof y=='number'){if(x===0&&y<0)throw Error(T('eDiv0'));const r=Math.pow(x,y);if(!isNaN(r))return r}
+ x=Z(x);y=Z(y);if(!x[0]&&!x[1]){if(y[0]<0&&y[1]===0)throw Error(T('eDiv0'));return y[0]||y[1]?0:1}
+ if(!y[1]&&Number.isInteger(y[0])&&Math.abs(y[0])<=64){let r=1;for(let i=0;i<Math.abs(y[0]);i++)r=mul(r,x);return y[0]<0?div(1,r):r}
+ return N(cexp(Z(mul(y,cln(x)))))};
+const pol=(r,t)=>{r=R(r);t=toR(R(t));return N([r*Math.cos(t),r*Math.sin(t)])};
+const lit=v=>typeof v=='number'?(v<0?'('+v+')':String(v)):'('+v[0]+(v[1]<0?'-':'+')+Math.abs(v[1])+'*j)';
+const sc=z=>{const k=toR(1);return[z[0]*k,z[1]*k]};
+const CF={
+sqrt:z=>{const r=Math.hypot(z[0],z[1]);return[Math.sqrt((r+z[0])/2),(z[1]<0?-1:1)*Math.sqrt((r-z[0])/2)]},
+exp:cexp,ln:cln,log:z=>{const l=cln(z);return[l[0]/Math.LN10,l[1]/Math.LN10]},
+sin:z=>{z=sc(z);return[Math.sin(z[0])*Math.cosh(z[1]),Math.cos(z[0])*Math.sinh(z[1])]},
+cos:z=>{z=sc(z);return[Math.cos(z[0])*Math.cosh(z[1]),-Math.sin(z[0])*Math.sinh(z[1])]},
+tan:z=>div(N(CF.sin(z)),N(CF.cos(z))),
+sinh:z=>[Math.sinh(z[0])*Math.cos(z[1]),Math.cosh(z[0])*Math.sin(z[1])],
+cosh:z=>[Math.cosh(z[0])*Math.cos(z[1]),Math.sinh(z[0])*Math.sin(z[1])],
+tanh:z=>div(N(CF.sinh(z)),N(CF.cosh(z))),
+abs:z=>Math.hypot(z[0],z[1]),arg:z=>fromR(Math.atan2(z[1],z[0])),conj:z=>[z[0],-z[1]],re:z=>z[0],im:z=>z[1]};
+function call(n,a){
+ const ar=ARITY[n];if(ar&&(a.length<ar[0]||a.length>ar[1]))throw Error(T('eArg').replace('{f}',n));
+ const c=CF[n];
+ if(c){if(F[n]&&a.every(x=>typeof x=='number')){try{const r=F[n](...a);if(!isNaN(r))return r}catch(e){if(e.message==T('eDiv0'))throw e}}
+  const r=c(...a.map(Z));return Array.isArray(r)?N(r):r}
+ return F[n](...a.map(R))}
+function fmtZ(z){const[a,b]=z,s=fmtNum(Math.abs(b))+'j';return a===0?(b<0?'−':'')+s:fmtNum(a)+(b<0?' − ':' + ')+s}
+
+function tok(s){
+ s=s.trim().replace(/×/g,'*').replace(/÷/g,'/').replace(/[−–]/g,'-').replace(/π/g,'pi');
+ const re=/\s*(?:(0[xX][\da-fA-F]+|0[bB][01]+|0[oO][0-7]+)|(\d*\.?\d+(?:[eE][+-]?\d+)?)([pnuµμmkMGT](?![a-zA-Z\d]))?|([a-zA-Z_]\w*)|(\*\*|[-+*\/^!%(),∠]))/y,T=[];
+ let i=0;
+ while(i<s.length){re.lastIndex=i;const m=re.exec(s);if(!m)throw Error(T('eChar')+s[i]+(lang=='ru'?'»':'”'));i=re.lastIndex;
+  if(m[1])T.push({n:Number(m[1])});
+  else if(m[2])T.push({n:parseFloat(m[2])*(m[3]?SI[m[3]]:1)});
+  else if(m[4])T.push({id:m[4]});
+  else T.push({op:m[5]==='**'?'^':m[5]})}
+ return T}
+
+function evTokens(TK){
+ let p=0;
+ const isOp=c=>TK[p]&&TK[p].op===c;
+ function skipExpr(){let d=0;const start=p;while(p<TK.length){const t=TK[p];if(t.op==='(')d++;else if(t.op===')'){if(!d)break;d--}else if(t.op===','&&!d)break;p++}return TK.slice(start,p)}
+ function evalAt(subTK,x){const old=vars.x;vars.x=x;try{return R(evTokens(subTK))}finally{if(old===undefined)delete vars.x;else vars.x=old}}
+ function ex(){let v=tm();for(;;){if(isOp('+')){p++;v=add(v,tm())}else if(isOp('-')){p++;v=minus(v,tm())}else return v}}
+ function tm(){let v=un();for(;;){const t=TK[p];if(!t)return v;
+  if(t.op==='*'){p++;v=mul(v,un())}else if(t.op==='/'){p++;v=div(v,un())}
+  else if(t.n!==undefined||t.id||t.op==='('){v=mul(v,un())}else return v}}
+ function un(){if(isOp('-')){p++;return neg(un())}if(isOp('+')){p++;return un()}return pw()}
+ function pw(){const b=po();if(isOp('^')){p++;return pow(b,un())}if(isOp('∠')){p++;return pol(b,un())}return b}
+ function po(){let v=pr();for(;;){if(isOp('!')){p++;v=fact(R(v))}else if(isOp('%')){p++;v=div(v,100)}else return v}}
+ function pr(){const t=TK[p++];if(!t)throw Error(T('eEnd'));
+  if(t.n!==undefined)return t.n;
+  if(t.op==='('){if(isOp(')'))throw Error(T('eEmpty'));const v=ex();if(!isOp(')'))throw Error(T('ePar'));p++;return v}
+  if(t.id){
+   if(t.id==='deriv'||t.id==='integ'||t.id==='solve'){
+    if(!isOp('('))throw Error(T('eCall').replace('{f}',t.id));p++;
+    const fnTK=skipExpr();if(!fnTK.length||!isOp(','))throw Error(T('eArg').replace('{f}',t.id));p++;
+    const a=R(ex());
+    if(t.id==='deriv'){if(!isOp(')'))throw Error(T('ePar'));p++;const h=1e-6,r=(evalAt(fnTK,a+h)-evalAt(fnTK,a-h))/(2*h);if(!isFinite(r))throw Error(T('eDom'));return r}
+    if(t.id==='solve'){if(!isOp(')'))throw Error(T('ePar'));p++;let x=a,h=1e-6;for(let k=0;k<50;k++){const y=evalAt(fnTK,x);if(Math.abs(y)<1e-10)return x;const dy=(evalAt(fnTK,x+h)-evalAt(fnTK,x-h))/(2*h);if(!dy||!isFinite(dy))break;x-=y/dy}if(Math.abs(evalAt(fnTK,x))>1e-5)throw Error(T('eSolve'));return x}
+    if(!isOp(','))throw Error(T('eArg').replace('{f}',t.id));p++;const b=R(ex());if(!isOp(')'))throw Error(T('ePar'));p++;
+    const n=200,h=(b-a)/n;let s=evalAt(fnTK,a)+evalAt(fnTK,b);for(let k=1;k<n;k++)s+=(k%2?4:2)*evalAt(fnTK,a+k*h);const r=s*h/3;if(!isFinite(r))throw Error(T('eDom'));return r;
+   }
+   const f=F[t.id]||CF[t.id];
+   if(f){if(!isOp('('))throw Error(T('eCall').replace('{f}',t.id));p++;const a=[];
+    if(!isOp(')')){do{a.push(ex())}while(isOp(',')&&p++)}
+    if(!isOp(')'))throw Error(T('ePar'));p++;return call(t.id,a)}
+   const k=t.id in vars?vars[t.id]:t.id in K?K[t.id]:undefined;
+   if(k===undefined)throw Error(T('eName')+t.id+(lang=='ru'?'»':'”'));return k}
+  throw Error(T('eOp')+t.op+(lang=='ru'?'»':'”'))}
+ const r=ex();if(p<TK.length)throw Error(T('eTail'));return r
+}
+function ev(s){return evTokens(tok(s))}
+
+/* ---------- парсер единиц измерения с проверкой размерности ---------- */
+const UMAP={
+ 'в':'V','v':'V','вольт':'V','volt':'V','volts':'V',
+ 'а':'A','a':'A','ампер':'A','amp':'A','amps':'A',
+ 'ом':'R','ohm':'R','ohms':'R','ω':'R','Ω':'R',
+ 'вт':'W','w':'W','ватт':'W','watt':'W','watts':'W',
+ 'с':'s','s':'s','сек':'s','sec':'s',
+ 'гц':'Hz','hz':'Hz',
+ 'ф':'F','f':'F',
+ 'гн':'H','h':'H',
+ 'м':'m','m':'m',
+ '°':'deg','deg':'deg','град':'deg'
+};
+const UPFX={'п':1e-12,'p':1e-12,'н':1e-9,'n':1e-9,'мк':1e-6,'u':1e-6,'µ':1e-6,'μ':1e-6,'м':1e-3,'m':1e-3,'к':1e3,'k':1e3,'M':1e6,'М':1e6,'Г':1e9,'G':1e9,'Т':1e12,'T':1e12};
+function parseUnit(raw,dim){
+ const s=raw.trim();if(!s)return undefined;
+ const m=s.match(/^(.+?)\s*(мк|[пнмкМГТpnuµμmkMGT])?(Ом|Ohm|Ohms|Ω|Гц|Hz|Вт|В|А|Ф|Гн|с|м|°|deg|град|[VAWFsHm])$/i);
+ if(m&&!/[a-zA-Z_]$/.test(m[1])){
+  const numStr=m[1].trim(),px=m[2]||'',unitStr=m[3];
+  const base=unitStr=='M'?'m':(UMAP[unitStr]||UMAP[unitStr.toLowerCase()]);
+  const mulP=px?(px==='m'||px==='м'?1e-3:(UPFX[px]??UPFX[px.toLowerCase()]??1)):1;
+  if(dim&&base&&base!==dim)throw Error(T('eUnit').replace('{u}',px+unitStr).replace('{d}',dim));
+  return R(ev(numStr))*mulP;
+ }
+ return R(ev(s));
+}
+
+/* ---------- формат ---------- */
+const sup=n=>String(n).replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).replace('-','⁻');
+function sp(x){let[m,e]=x.toExponential(dg-1).split('e');m=+m;e=+e;
+ if(fm=='ENG'){const k=Math.floor(e/3)*3;m=+(m*10**(e-k)).toPrecision(dg);e=k}
+ return[m,e]}
+function fmtNum(x){
+ if(Array.isArray(x))return fmtZ(x);if(isNaN(x))return T('err');if(!isFinite(x))return x>0?'∞':'−∞';if(x===0)return'0';
+ const[m,e]=sp(x);
+ if(fm=='AUTO'&&e>=-6&&e<12)return String(+x.toPrecision(dg)).replace('-','−');
+ const ms=String(m).replace('-','−');
+ return e===0?ms:ms+'×10'+sup(e)}
+function show(v){
+ res.className='';const t=fmtNum(v);res.textContent=t;res.style.fontSize=t.length>18?'20px':'';
+ const a=[];
+ if(Array.isArray(v))a.push(T('polar')+fmtNum(Math.hypot(v[0],v[1]))+'∠'+fmtNum(fromR(Math.atan2(v[1],v[0])))+T('AU')[ag]);
+ if(fm=='ENG'&&isFinite(v)&&v!==0){const[m,e]=sp(v);a.push(String(m).replace('-','−')+' '+(PX[e]??'×10'+sup(e)))}
+ if(Number.isInteger(v)&&Math.abs(v)<2**53)a.push('HEX '+v.toString(16).toUpperCase()+'  BIN '+v.toString(2)+'  OCT '+v.toString(8));
+ sub.textContent=a.join('   ')}
+
+/* ---------- ввод ---------- */
+const cut=s=>{const m=s.match(/^([a-zA-Z_]\w*)\s*=(.+)$/);return m?[m[1],m[2]]:[null,s]};
+function pv(){const s=inp.value.trim();
+ if(!s){res.className='';res.textContent='0';sub.textContent='';return}
+ try{show(ev(cut(s)[1]))}catch(e){}}
+function run(){const s=inp.value.trim();if(!s)return;
+ try{const[nm,ex]=cut(s);
+  if(nm&&(nm in F||nm in K||nm in CF||nm==='deriv'||nm==='integ'||nm==='solve'))throw Error(T('eBusy').replace('{n}',nm));
+  const v=ev(ex);if([].concat(v).some(isNaN))throw Error(T('eDom'));
+  ans=v;if(nm)vars[nm]=v;hist.push({e:s,v});hist=hist.slice(-40);done=true;
+  show(v);void res.offsetWidth;res.classList.add('pop');renderHist();save();inp.setSelectionRange(inp.value.length,inp.value.length)
+ }catch(x){res.className='err';res.textContent=x.message;sub.textContent=''}}
+function ins(t){
+ if(done){inp.value=/^[-+*\/^!%×÷−∠]/.test(t)?'ans':'';done=false}
+ inp.setRangeText(t,inp.selectionStart,inp.selectionEnd,'end');pv()}
+const cur=()=>{try{const s=inp.value.trim();return s?ev(cut(s)[1]):ans}catch(e){return 0}};
+const note=()=>{sub.textContent='M = '+fmtNum(mem);save()};
+const A={
+ '@2':()=>{sec=!sec;draw()},
+ '@mc':()=>{mem=0;note()},'@m+':()=>{mem=add(mem,cur());note()},'@m-':()=>{mem=minus(mem,cur());note()},
+ '@bs':()=>{done=false;const s=inp.selectionStart,e=inp.selectionEnd;
+  if(s!=e)inp.setRangeText('',s,e,'end');else if(s>0)inp.setRangeText('',s-1,s,'end');pv()},
+ '@ac':()=>{inp.value='';done=false;pv()},
+ '@eq':run};
+const P=[
+['2nd','@2','','','f'],['sin','sin(','sin⁻¹','asin(','f'],['cos','cos(','cos⁻¹','acos(','f'],['tan','tan(','tan⁻¹','atan(','f'],['π','π','e','e','f'],
+['ln','ln(','eˣ','exp(','f'],['log','log(','10ˣ','10^','f'],['√','sqrt(','∛','cbrt(','f'],['x²','^2','x³','^3','f'],['xʸ','^','ʸ√','root(','f'],
+['(','(','par','par(','f'],[')',')',',',',','f'],['n!','!','nCr','ncr(','f'],['%','%','mod','mod(','f'],['EE','E','','','f'],
+['MC','@mc','','','f'],['MR','mem','','','f'],['M+','@m+','','','f'],['M−','@m-','','','f'],['Ans','ans','','','f'],
+['7','7'],['8','8'],['9','9'],['÷','÷','','','o'],['⌫','@bs','','','o'],
+['4','4'],['5','5'],['6','6'],['×','×','','','o'],['AC','@ac','','','o'],
+['1','1'],['2','2'],['3','3'],['−','−','','','o'],['x','x','x=','x=','f'],
+['0','0'],['.','.'],['00','00'],['+','+','','','o'],['=','@eq','','','eq']];
+pad.innerHTML=P.map((p,i)=>'<button class="k '+(p[4]||'')+'" data-i="'+i+'"></button>').join('');
+pad.onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=P[b.dataset.i],t=sec&&p[3]?p[3]:p[1];
+ if(t[0]=='@'){A[t]();return}ins(t);if(sec){sec=false;draw()}};
+function draw(){
+ $('bA').textContent=ag;$('bF').textContent=fm;$('bD').textContent=dg+T('dig');
+ pad.querySelectorAll('.k').forEach((b,i)=>{const p=P[i];b.textContent=sec&&p[2]?p[2]:p[0]});
+ pad.children[0].classList.toggle('on',sec)}
+const nx=(a,v)=>a[(a.indexOf(v)+1)%a.length];
+$('bA').onclick=()=>{ag=nx(['DEG','RAD','GRAD'],ag);draw();pv();if(curTab=='plot')plot();save()};
+$('bF').onclick=()=>{fm=nx(['AUTO','SCI','ENG'],fm);draw();pv();save()};
+$('bD').onclick=()=>{dg=nx([4,6,8,10,12],dg);draw();pv();save()};
+$('bK').onclick=e=>{const on=inp.inputMode=='none';inp.inputMode=on?'text':'none';e.currentTarget.classList.toggle('on',on);inp.blur();inp.focus()};
+
+inp.oninput=()=>{done=false;pv()};
+inp.onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();run()}
+ else if(done&&e.key.length==1&&!e.ctrlKey&&!e.metaKey){inp.value=/[-+*\/^!%]/.test(e.key)?'ans':'';done=false}};
+
+const CONSTS=[
+ ['g','g — ускорение свободного падения','g — standard gravity'],
+ ['c','c — скорость света','c — speed of light'],
+ ['h','h — постоянная Планка','h — Planck constant'],
+ ['kB','kB — постоянная Больцмана','kB — Boltzmann constant'],
+ ['NA','NA — число Авогадро','NA — Avogadro constant'],
+ ['q','q — заряд электрона','q — elementary charge'],
+ ['eps0','eps0 — электрическая постоянная','eps0 — vacuum permittivity'],
+ ['mu0','mu0 — магнитная постоянная','mu0 — vacuum permeability'],
+ ['R','R — газовая постоянная','R — ideal gas constant'],
+ ['G','G — гравитационная постоянная','G — gravitational constant']
+];
+function renderSI(){
+ $('si').innerHTML=['p','n','µ','m','k','M','G','T'].map(s=>'<button class="chip" data-s="'+s+'">'+s+'</button>').join('')
+  +'<select class="chip" id="cs" aria-label="'+T('consts')+'"><option value="">'+T('consts')+'</option>'
+  +CONSTS.map(([v,ru,en])=>'<option value="'+v+'">'+(lang=='ru'?ru:en)+'</option>').join('')+'</select>';
+ $('cs').onchange=e=>{if(e.target.value)ins(e.target.value);e.target.value=''};
+}
+$('si').onclick=e=>{const s=e.target.dataset.s;if(s)ins(s)};
+$('cx').innerHTML=['j','∠','abs(','arg(','conj(','re(','im('].map(s=>'<button class="chip" data-s="'+s+'">'+s.replace('(','')+'</button>').join('');
+$('cx').onclick=e=>{const s=e.target.dataset.s;if(s)ins(s)};
+
+/* история */
+function renderHist(){
+ hs.replaceChildren(...hist.map((h,i)=>{const d=document.createElement('div'),a=document.createElement('span'),b=document.createElement('b');
+  a.className='e';a.textContent=h.e;a.dataset.i=i;b.textContent='= '+fmtNum(h.v);b.dataset.i=i;b.dataset.r='1';d.append(a,b);return d}));
+ hs.scrollTop=hs.scrollHeight;renderHL()}
+hs.onclick=e=>{const t=e.target,h=hist[t.dataset.i];if(!h)return;
+ if(t.dataset.r)ins(lit(h.v));else{inp.value=h.e;done=false;pv()}};
+
+/* ---------- конвертер (22 категории) ---------- */
+const L=o=>Object.fromEntries(Object.entries(o).map(([k,f])=>[k,[x=>x*f,b=>b/f]]));
+const UC=[
+ {id:'volt',ru:'Напряжение',en:'Voltage',u:L({'В / V':1,'мВ / mV':1e-3,'мкВ / µV':1e-6,'кВ / kV':1e3,'МВ / MV':1e6})},
+ {id:'curr',ru:'Ток',en:'Current',u:L({'А / A':1,'мА / mA':1e-3,'мкА / µA':1e-6,'кА / kA':1e3})},
+ {id:'res',ru:'Сопротивление',en:'Resistance',u:L({'Ом / Ω':1,'мОм / mΩ':1e-3,'кОм / kΩ':1e3,'МОм / MΩ':1e6,'ГОм / GΩ':1e9})},
+ {id:'cap',ru:'Ёмкость',en:'Capacitance',u:L({'Ф / F':1,'мФ / mF':1e-3,'мкФ / µF':1e-6,'нФ / nF':1e-9,'пФ / pF':1e-12})},
+ {id:'ind',ru:'Индуктивность',en:'Inductance',u:L({'Гн / H':1,'мГн / mH':1e-3,'мкГн / µH':1e-6,'нГн / nH':1e-9})},
+ {id:'freq',ru:'Частота',en:'Frequency',u:L({'Гц / Hz':1,'кГц / kHz':1e3,'МГц / MHz':1e6,'ГГц / GHz':1e9,'rpm':1/60})},
+ {id:'chg',ru:'Заряд',en:'Charge',u:L({'Кл / C':1,'мКл / mC':1e-3,'мкКл / µC':1e-6,'мА·ч / mAh':3.6,'А·ч / Ah':3600})},
+ {id:'cond',ru:'Проводимость',en:'Conductance',u:L({'См / S':1,'мСм / mS':1e-3,'мкСм / µS':1e-6})},
+ {id:'angv',ru:'Угловая скорость',en:'Angular Velocity',u:L({'рад/с / rad/s':1,'°/с / deg/s':Math.PI/180,'rpm':Math.PI/30,'rps':2*Math.PI})},
+ {id:'len',ru:'Длина',en:'Length',u:L({'м / m':1,'км / km':1e3,'см / cm':.01,'мм / mm':.001,'мкм / µm':1e-6,'in':.0254,'ft':.3048,'yd':.9144,'mi':1609.344,'nmi':1852})},
+ {id:'area',ru:'Площадь',en:'Area',u:L({'m²':1,'cm²':1e-4,'mm²':1e-6,'km²':1e6,'ha':1e4,'ft²':.09290304})},
+ {id:'vol',ru:'Объём',en:'Volume',u:L({'m³':1,'L':1e-3,'mL':1e-6,'US gal':3.785411784e-3,'ft³':.028316846592})},
+ {id:'mass',ru:'Масса',en:'Mass',u:L({'кг / kg':1,'г / g':.001,'мг / mg':1e-6,'т / t':1e3,'lb':.45359237,'oz':.028349523125})},
+ {id:'time',ru:'Время',en:'Time',u:L({'с / s':1,'мс / ms':1e-3,'мкс / µs':1e-6,'нс / ns':1e-9,'мин / min':60,'ч / h':3600,'сут / d':86400})},
+ {id:'spd',ru:'Скорость',en:'Speed',u:L({'m/s':1,'km/h':1/3.6,'knot':1852/3600,'mph':.44704})},
+ {id:'acc',ru:'Ускорение',en:'Acceleration',u:L({'m/s²':1,'g₀':9.80665,'cm/s²':.01,'ft/s²':.3048})},
+ {id:'force',ru:'Сила',en:'Force',u:L({'Н / N':1,'кН / kN':1e3,'kgf':9.80665,'lbf':4.4482216152605})},
+ {id:'press',ru:'Давление',en:'Pressure',u:L({'Па / Pa':1,'кПа / kPa':1e3,'МПа / MPa':1e6,'bar':1e5,'atm':101325,'mmHg':133.322387415,'psi':6894.757293168})},
+ {id:'ener',ru:'Энергия',en:'Energy',u:L({'Дж / J':1,'кДж / kJ':1e3,'Wh':3600,'kWh':3.6e6,'cal':4.184,'kcal':4184,'eV':1.602176634e-19,'BTU':1055.05585262})},
+ {id:'pow',ru:'Мощность',en:'Power',u:L({'Вт / W':1,'кВт / kW':1e3,'МВт / MW':1e6,'мВт / mW':1e-3,'л.с.':735.49875,'hp':745.69987158})},
+ {id:'dens',ru:'Плотность',en:'Density',u:L({'kg/m³':1,'g/cm³':1e3,'kg/L':1e3,'lb/ft³':16.01846337})},
+ {id:'temp',ru:'Температура',en:'Temperature',u:{'°C':[x=>x+273.15,k=>k-273.15],'K':[x=>x,k=>k],'°F':[x=>(x-32)*5/9+273.15,k=>(k-273.15)*9/5+32]}}
+];
+const cat=$('cat'),ua=$('ua'),ub=$('ub'),cv=$('cv');
+function renderCat(){const prev=cat.value||'volt';cat.innerHTML=UC.map(c=>'<option value="'+c.id+'">'+(lang=='ru'?c.ru:c.en)+'</option>').join('');cat.value=prev;cvFill();renderFavs()}
+function cvFill(){const c=UC.find(x=>x.id==cat.value)||UC[0],u=Object.keys(c.u),o=u.map(k=>'<option>'+k+'</option>').join('');ua.innerHTML=ub.innerHTML=o;if(u.length>1)ub.selectedIndex=1;cvRun()}
+function cvRun(){const c=UC.find(x=>x.id==cat.value)||UC[0],t=c.u;let x;try{x=ev(cv.value)}catch(e){x=NaN}
+ $('out').textContent=isNaN(x)?'—':fmtNum(t[ub.value][1](t[ua.value][0](x)))+' '+ub.value}
+function renderFavs(){$('cvFavs').replaceChildren(...cvFavs.map(f=>{const b=document.createElement('button');b.className='chip';b.textContent=f.a+' → '+f.b;b.onclick=()=>{cat.value=f.c;cvFill();ua.value=f.a;ub.value=f.b;cvRun()};return b}))}
+$('cvFav').onclick=()=>{const item={c:cat.value,a:ua.value,b:ub.value};const idx=cvFavs.findIndex(f=>f.c==item.c&&f.a==item.a&&f.b==item.b);if(idx>=0)cvFavs.splice(idx,1);else cvFavs.unshift(item);cvFavs=cvFavs.slice(0,6);renderFavs();save()};
+$('cvCopy').onclick=()=>{const t=$('out').textContent;if(t=='—'){toast(T('nothing'));return}copyTxt(cv.value+' '+ua.value+' = '+t)};
+cat.onchange=cvFill;ua.onchange=ub.onchange=cv.oninput=cvRun;
+$('sw').onclick=()=>{const a=ua.selectedIndex;ua.selectedIndex=ub.selectedIndex;ub.selectedIndex=a;cvRun()};
+
+/* ---------- инженерный тулбокс (ТОЭ + Радио + Обучение + Диаграмма Смита) ---------- */
+const TB=['calc','sch','plot','conv'],miss=a=>a.some(x=>x===undefined);
+function tab(t){curTab=t;TB.forEach(k=>$(k).hidden=k!=t);document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));if(t=='plot')plot()}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.t)tab(b.dataset.t)};
+function fe(v,u){if(!isFinite(v))return'—';if(v===0)return('0 '+u).trim();const e=Math.max(-12,Math.min(12,Math.floor(Math.log10(Math.abs(v))/3)*3));return(+(v/10**e).toPrecision(Math.min(dg,6))+' '+T('PFX')[e]+u).trim()}
+const fn=(v,u='')=>isFinite(v)?(fmtNum(v)+(u?' '+u:'')).trim():'—';
+const modes={vdiv:'v',rlc:'ser'};
+
+const SC=[
+{id:'ohm',cat:'toe',ru:'Закон Ома и мощность',en:"Ohm's Law & Power",hru:'Введите ровно 2 величины из U, I, R, P (+ t для Q)',hen:'Enter exactly 2 values from U, I, R, P (+ t for energy)',
+ fml:'U = I·R,  P = U·I = I²·R = U²/R,  Q = P·t',
+ f:[['U','В','V','V'],['I','А','A','A'],['R','Ом','Ω','R'],['P','Вт','W','W'],['t','с','s','s']],
+ c:([u,i,r,p,t])=>{
+  const cnt=[u,i,r,p].filter(x=>x!==undefined).length;
+  if(cnt<2)return;
+  if(cnt>2)throw Error(T('eExact2'));
+  if(r!==undefined&&r<=0)throw Error(T('eRPos'));
+  if(p!==undefined&&p<0)throw Error(T('eNonNeg'));
+  let given=[],step='',note='';
+  if(u!==undefined&&i!==undefined){if(i===0)throw Error(T('eDiv0'));r=u/i;if(r<=0)throw Error(T('eRPos'));p=u*i;given=[`U=${fe(u,'V')}`,`I=${fe(i,'A')}`];step=`R = U/I = ${fe(r,'Ω')}; P = U·I = ${fe(p,'W')}`}
+  else if(u!==undefined&&r!==undefined){i=u/r;p=u*u/r;given=[`U=${fe(u,'V')}`,`R=${fe(r,'Ω')}`];step=`I = U/R = ${fe(i,'A')}; P = U²/R = ${fe(p,'W')}`}
+  else if(u!==undefined&&p!==undefined){if(u===0)throw Error(T('eDiv0'));i=p/u;r=u*u/p;if(p===0)throw Error(T('eRPos'));given=[`U=${fe(u,'V')}`,`P=${fe(p,'W')}`];step=`I = P/U = ${fe(i,'A')}; R = U²/P = ${fe(r,'Ω')}`}
+  else if(i!==undefined&&r!==undefined){u=i*r;p=i*i*r;given=[`I=${fe(i,'A')}`,`R=${fe(r,'Ω')}`];step=`U = I·R = ${fe(u,'V')}; P = I²·R = ${fe(p,'W')}`}
+  else if(i!==undefined&&p!==undefined){if(i===0)throw Error(T('eDiv0'));u=p/i;r=p/(i*i);if(p===0)throw Error(T('eRPos'));given=[`I=${fe(i,'A')}`,`P=${fe(p,'W')}`];step=`U = P/I = ${fe(u,'V')}; R = P/I² = ${fe(r,'Ω')}`}
+  else if(r!==undefined&&p!==undefined){u=Math.sqrt(p*r);i=Math.sqrt(p/r);given=[`R=${fe(r,'Ω')}`,`P=${fe(p,'W')}`];step=`U = √(P·R) = ${fe(u,'V')}; I = √(P/R) = ${fe(i,'A')}`}
+  const o=[['U',fe(u,lang=='ru'?'В':'V'),u],['I',fe(i,lang=='ru'?'А':'A'),i],['R',fe(r,lang=='ru'?'Ом':'Ω'),r],['P',fe(p,lang=='ru'?'Вт':'W'),p]];
+  if(t!==undefined){if(t<0)throw Error(T('eNonNeg'));o.push(['Q (E)',fe(p*t,lang=='ru'?'Дж':'J'),p*t]);step+=`; Q = P·t = ${fe(p*t,'J')}`}
+  note=lang=='ru'?`Мощность рассеяния ${fe(p,'Вт')} при токе ${fe(i,'А')}`:`Dissipated power ${fe(p,'W')} at ${fe(i,'A')}`;
+  return{rows:o,edu:{given:given.join(', '),fml:'U = I·R, P = U·I',step,note}}}},
+
+{id:'vdiv',cat:'toe',ru:'Делитель напряжения / тока',en:'Voltage / Current Divider',
+ modes:[['v','Напряжение','Voltage'],['i','Ток','Current']],
+ hru:()=>modes.vdiv=='v'?'Uвх, R1, R2 (+ опционально Rнагр)':'Iвх, R1, R2 (параллельные ветви)',
+ hen:()=>modes.vdiv=='v'?'Vin, R1, R2 (+ optional Rload)':'Iin, R1, R2 (parallel branches)',
+ fml:()=>modes.vdiv=='v'?'Uвых = Uвх · R₂∥ / (R₁ + R₂∥)':'I₁ = Iвх·R₂/(R₁+R₂),  I₂ = Iвх·R₁/(R₁+R₂)',
+ f:()=>modes.vdiv=='v'?[['Uвх','В','V','V'],['R1','Ом','Ω','R'],['R2','Ом','Ω','R'],['Rнагр','Ом','Ω','R']]:[['Iвх','А','A','A'],['R1','Ом','Ω','R'],['R2','Ом','Ω','R']],
+ c:args=>{
+  if(modes.vdiv=='v'){
+   const[vin,r1,r2,rl]=args;if(miss([vin,r1,r2]))return;
+   if(r1<0||r2<0||(rl!==undefined&&rl<=0))throw Error(T('eRPos'));
+   const r2eq=rl!==undefined?(r2*rl)/(r2+rl):r2,tot=r1+r2eq;if(tot<=0)throw Error(T('eDiv0'));
+   const k=r2eq/tot,vout=vin*k,itot=vin/tot,p1=itot*itot*r1,p2=vout*vout/r2;
+   return{rows:[[lang=='ru'?'Uвых':'Vout',fe(vout,lang=='ru'?'В':'V'),vout],['I',fe(itot,lang=='ru'?'А':'A'),itot],['P(R1)',fe(p1,lang=='ru'?'Вт':'W'),p1],['P(R2)',fe(p2,lang=='ru'?'Вт':'W'),p2],['k = Uвых/Uвх',fn(k),k]],
+    edu:{given:`Uвх=${fe(vin,'V')}, R1=${fe(r1,'Ω')}, R2=${fe(r2,'Ω')}`+(rl!==undefined?`, Rн=${fe(rl,'Ω')}`:''),
+     fml:'Uвых = Uвх · R2∥ / (R1 + R2∥)',
+     step:`R2∥ = ${fe(r2eq,'Ω')}, RΣ = ${fe(tot,'Ω')}, I = ${fe(itot,'A')}, Uвых = ${fe(vout,'V')}`,
+     note:lang=='ru'?`Коэффициент деления ${(k*100).toFixed(1)}%`:`Division ratio ${(k*100).toFixed(1)}%`}};
+  }else{
+   const[iin,r1,r2]=args;if(miss([iin,r1,r2]))return;if(r1<=0||r2<=0)throw Error(T('eRPos'));
+   const s=r1+r2,i1=iin*r2/s,i2=iin*r1/s,u=iin*(r1*r2/s);
+   return{rows:[['I₁ (R1)',fe(i1,lang=='ru'?'А':'A'),i1],['I₂ (R2)',fe(i2,lang=='ru'?'А':'A'),i2],['U',fe(u,lang=='ru'?'В':'V'),u],['Rэ',fe(r1*r2/s,lang=='ru'?'Ом':'Ω'),r1*r2/s]],
+    edu:{given:`Iвх=${fe(iin,'A')}, R1=${fe(r1,'Ω')}, R2=${fe(r2,'Ω')}`,fml:'I₁ = Iвх·R₂/(R₁+R₂)',step:`RΣ = ${fe(s,'Ω')}, Rэ = ${fe(r1*r2/s,'Ω')}, U = ${fe(u,'V')}`,note:lang=='ru'?'Меньшее сопротивление забирает больший ток':'Lower resistance carries higher current'}};
+  }}},
+
+{id:'rlc',cat:'toe',ru:'Цепь переменного тока (RLC)',en:'AC RLC Circuit',
+ modes:[['ser','Последовательная','Series'],['par','Параллельная','Parallel']],
+ hru:'f, R, L, C → импеданс, фаза, резонанс, Q',hen:'f, R, L, C → impedance, phase, resonance, Q',
+ fml:()=>modes.rlc=='ser'?'Z = R + j(XL−XC),  f₀ = 1/(2π√(LC))':'Y = 1/R + j(1/XC − 1/XL),  Z = 1/Y',
+ f:[['f','Гц','Hz','Hz'],['R','Ом','Ω','R'],['L','Гн','H','H'],['C','Ф','F','F']],
+ c:([f,r,l,c])=>{
+  if(f!==undefined&&f<=0)throw Error(T('ePos'));if(r!==undefined&&r<0)throw Error(T('eNonNeg'));
+  if(l!==undefined&&l<=0)throw Error(T('ePos'));if(c!==undefined&&c<=0)throw Error(T('ePos'));
+  const w=2*Math.PI,o=[],st=[],ohm=lang=='ru'?'Ом':'Ω',hz=lang=='ru'?'Гц':'Hz';
+  const xl=f&&l?w*f*l:undefined,xc=f&&c?1/(w*f*c):undefined;
+  if(xl!==undefined){o.push(['XL',fe(xl,ohm),xl]);st.push(`XL = 2πfL = ${fe(xl,'Ω')}`)}
+  if(xc!==undefined){o.push(['XC',fe(xc,ohm),xc]);st.push(`XC = 1/(2πfC) = ${fe(xc,'Ω')}`)}
+  let note='';
+  if(r!==undefined&&(xl!==undefined||xc!==undefined)){
+   let zC;
+   if(modes.rlc=='ser'){zC=[r,(xl||0)-(xc||0)]}
+   else{if(r===0)throw Error(T('eRPos'));const g=1/r,b=(xc?1/xc:0)-(xl?1/xl:0),y2=g*g+b*b;zC=[g/y2,-b/y2]}
+   const zm=Math.hypot(zC[0],zC[1]),ph=Math.atan2(zC[1],zC[0])*180/Math.PI,pf=Math.cos(ph*Math.PI/180);
+   o.push(['Z',fmtZ(zC)+' '+ohm,zC],['|Z|',fe(zm,ohm),zm],['φ',fn(ph,'°'),ph],['cos φ',fn(pf),pf]);
+   st.push(`|Z| = ${fe(zm,'Ω')}, φ = ${fn(ph,'°')}`);
+   note=Math.abs(ph)<0.5?(lang=='ru'?'Резонанс (чисто активная нагрузка)':'Resonance (purely resistive)'):(ph>0?(lang=='ru'?'Индуктивный характер (ток отстаёт)':'Inductive load (current lags)'):(lang=='ru'?'Ёмкостный характер (ток опережает)':'Capacitive load (current leads)'));
+  }
+  if(l!==undefined&&c!==undefined){
+   const f0=1/(w*Math.sqrt(l*c));o.push(['f₀ LC',fe(f0,hz),f0,null,{t:'rlc',r:r||100,l,c}]);
+   if(r!==undefined&&r>0){const q=modes.rlc=='ser'?(1/r)*Math.sqrt(l/c):r*Math.sqrt(c/l);o.push(['Q',fn(q),q]);o.push(['Δf',fe(f0/q,hz),f0/q])}
+  }
+  return o.length?{rows:o,edu:{given:[f&&`f=${fe(f,'Hz')}`,r!==undefined&&`R=${fe(r,'Ω')}`,l&&`L=${fe(l,'H')}`,c&&`C=${fe(c,'F')}`].filter(Boolean).join(', '),fml:modes.rlc=='ser'?'Z = R + j(XL − XC)':'Y = 1/R + j(ωC − 1/ωL)',step:st.join('; '),note}}:undefined}},
+
+{id:'serpar',cat:'toe',ru:'Соединение R / C / L',en:'Series & Parallel R / C / L',hru:'Список номиналов через запятую (1k, 2.2k, 4.7k)',hen:'Comma-separated values (1k, 2.2k, 4.7k)',
+ fml:'R_ser = ΣRᵢ,  R_par = (Σ1/Rᵢ)⁻¹  (для C наоборот)',
+ raw:true,f:[['R / L / C','','','']],
+ c:([txt])=>{if(!txt)return;const a=txt.split(',').map(x=>x.trim()).filter(Boolean).map(x=>parseUnit(x,''));if(!a.length)return;if(a.some(x=>x<=0))throw Error(T('ePos'));
+  const sum=a.reduce((s,x)=>s+x,0),par=1/a.reduce((s,x)=>s+1/x,0);
+  return{rows:[[lang=='ru'?'Σ посл. (R/L)':'Series (R/L)',fe(sum,''),sum],[lang=='ru'?'Σ паралл. (R/L)':'Parallel (R/L)',fe(par,''),par],[lang=='ru'?'C посл.':'C series',fe(par,'F'),par],[lang=='ru'?'C паралл.':'C parallel',fe(sum,'F'),sum]],
+   edu:{given:`n = ${a.length}`,fml:'R_par = 1 / Σ(1/Rᵢ)',step:`Σ = ${fn(sum)}, (Σ1/x)⁻¹ = ${fn(par)}`,note:lang=='ru'?'Параллельное R всегда меньше наименьшего резистора':'Parallel R is always smaller than the smallest branch'}}}},
+
+{id:'acpow',cat:'toe',ru:'Мощность переменного тока (P, Q, S)',en:'AC Power (P, Q, S, cos φ)',hru:'Действующие U, I и угол φ (градусы)',hen:'RMS U, I and phase angle φ (deg)',
+ fml:'S = U·I,  P = S·cos φ,  Q = S·sin φ',
+ f:[['U (RMS)','В','V','V'],['I (RMS)','А','A','A'],['φ','°','°','deg']],
+ c:([u,i,ph])=>{if(miss([u,i,ph]))return;if(u<0||i<0)throw Error(T('eNonNeg'));const rad=ph*Math.PI/180,s=u*i,p=s*Math.cos(rad),q=s*Math.sin(rad);
+  return{rows:[['S',fe(s,'VA'),s],['P',fe(p,lang=='ru'?'Вт':'W'),p],['Q',fe(q,'var'),q],['cos φ',fn(Math.cos(rad)),Math.cos(rad)],['Uₘ (Peak)',fe(u*Math.SQRT2,'V'),u*Math.SQRT2]],
+   edu:{given:`U=${fe(u,'V')}, I=${fe(i,'A')}, φ=${fn(ph,'°')}`,fml:'P = U·I·cos φ, Q = U·I·sin φ',step:`S = ${fe(s,'VA')}, P = ${fe(p,'W')}, Q = ${fe(q,'var')}`,note:lang=='ru'?`Коэффициент мощности cos φ = ${fn(Math.cos(rad))}`:`Power factor cos φ = ${fn(Math.cos(rad))}`}}}},
+
+{id:'slau',cat:'toe',ru:'СЛАУ 2×2 (контурные токи)',en:'2×2 Linear System (Mesh / Nodal)',hru:'a₁x + b₁y = c₁,  a₂x + b₂y = c₂',hen:'a₁x + b₁y = c₁,  a₂x + b₂y = c₂',
+ fml:'Δ = a₁b₂ − a₂b₁,  x = (c₁b₂ − c₂b₁)/Δ',
+ f:[['a₁','','',''],['b₁','','',''],['c₁','','',''],['a₂','','',''],['b₂','','',''],['c₂','','','']],
+ c:([a1,b1,c1,a2,b2,c2])=>{if(miss([a1,b1,c1,a2,b2,c2]))return;const d=a1*b2-a2*b1;if(d===0)throw Error(T('eDiv0')+' (Δ = 0)');
+  const x=(c1*b2-c2*b1)/d,y=(a1*c2-a2*c1)/d;
+  return{rows:[['Δ',fn(d),d],['x (I₁)',fn(x),x],['y (I₂)',fn(y),y]],
+   edu:{given:`[${a1}, ${b1} | ${c1}; ${a2}, ${b2} | ${c2}]`,fml:'x = Δx/Δ, y = Δy/Δ',step:`Δ = ${fn(d)}, Δx = ${fn(c1*b2-c2*b1)}, Δy = ${fn(a1*c2-a2*c1)}`,note:lang=='ru'?'Единственное решение системы':'Unique system solution'}}}},
+
+{id:'smith',cat:'rf',ru:'Диаграмма Смита и линия передачи',en:'Smith Chart & Transmission Line',hru:'Z₀, нагрузка Z_L и электрическая длина l/λ',hen:'Z₀, load Z_L and electrical length l/λ',
+ fml:'zL = ZL/Z₀,  Γ = (zL−1)/(zL+1),  VSWR = (1+|Γ|)/(1−|Γ|)',
+ raw:true,f:[['Z₀','50 Ом'],['Z_L','75+25j'],['l / λ','0.125']],
+ c:([z0s,zls,lls])=>{if(!z0s||!zls)return;const z0=parseUnit(z0s,'R');if(z0<=0)throw Error(T('eRPos'));
+  const zl=Z(ev(zls)),ll=lls?R(ev(lls)):0;
+  const g=Z(div(minus(zl,z0),add(zl,z0))),gm=Math.hypot(g[0],g[1]),ga=Math.atan2(g[1],g[0])*180/Math.PI;
+  const vswr=gm>=1?Infinity:(1+gm)/(1-gm),rl=gm===0?Infinity:-20*Math.log10(gm);
+  const th=-4*Math.PI*ll,gin=[g[0]*Math.cos(th)-g[1]*Math.sin(th),g[0]*Math.sin(th)+g[1]*Math.cos(th)];
+  const zin=Z(mul(z0,div(add(1,gin),minus(1,gin))));
+  return{rows:[['|Γ|',fn(gm),gm],['∠Γ',fn(ga,'°'),ga],['VSWR / КСВ',fn(vswr),vswr],['Return Loss',fn(rl,'dB'),rl],['Z_in',fmtZ(zin)+' Ω',zin]],
+   smith:{g,gin,gm},
+   edu:{given:`Z₀=${fe(z0,'Ω')}, ZL=${fmtZ(zl)} Ω, l/λ=${ll}`,fml:'Γ_in = Γ_L · e^(−j4π·l/λ)',step:`zL = ${fmtZ(Z(div(zl,z0)))}; |Γ| = ${fn(gm)}`,note:vswr<1.5?(lang=='ru'?'Отличное согласование (КСВ < 1.5)':'Good match (VSWR < 1.5)'):(vswr<3?(lang=='ru'?'Умеренное рассогласование':'Moderate mismatch'):(lang=='ru'?'Сильное отражение (требуется согласование)':'High mismatch (matching needed)'))}}}},
+
+{id:'rfant',cat:'rf',ru:'Антенны и бюджет радиолинии (FSPL)',en:'Antennas & RF Link Budget (FSPL)',hru:'Частота f, диполь/штырь и затухание на дистанции d',hen:'Frequency f, dipole/quarter-wave & free-space loss',
+ fml:'λ = c/f,  FSPL(dB) = 20·lg(4πd/λ)',
+ f:[['f','Гц','Hz','Hz'],['k_ук (0.95)','','',''],['d','м','m','m'],['Ptx','dBm','dBm','']],
+ c:([f,ku,d,ptx])=>{if(!f||f<=0)return;const lam=K.c/f,k=ku||0.95,o=[['λ',fe(lam,'m'),lam],['L (λ/2 диполь)',fe(lam/2*k,'m'),lam/2*k],['L (λ/4 штырь)',fe(lam/4*k,'m'),lam/4*k]];
+  let step=`λ = c/f = ${fe(lam,'m')}`;
+  if(d!==undefined&&d>0){const fspl=20*Math.log10(4*Math.PI*d/lam);o.push(['FSPL',fn(fspl,'dB'),fspl]);step+=`; FSPL = ${fn(fspl,'dB')}`;
+   if(ptx!==undefined){o.push(['Prx (0 dBi)',fn(ptx-fspl,'dBm'),ptx-fspl])}}
+  return{rows:o,edu:{given:`f=${fe(f,'Hz')}, k=${k}`,fml:'FSPL = 20·lg(4πd/λ)',step,note:lang=='ru'?'Учитывайте усиление антенн Gtx + Grx к Prx':'Add antenna gains Gtx + Grx to Prx'}}}},
+
+{id:'rfdb',cat:'rf',ru:'Децибелы: dBm, dBW, Вт и усиление',en:'Decibels: dBm, dBW, W & Gain',hru:'Введите P (Вт), или dBm, или U₂/U₁',hen:'Enter P (W), or dBm, or Vout/Vin',
+ fml:'P(dBm) = 10·lg(P/1mW),  G(dB) = 20·lg(U₂/U₁)',
+ f:[['P','Вт','W','W'],['L','dBm','dBm',''],['U₂/U₁','','','']],
+ c:([p,dbm,kv])=>{const o=[],st=[];
+  if(p!==undefined){if(p<=0)throw Error(T('ePos'));const m=10*Math.log10(p*1e3),w=10*Math.log10(p);o.push(['dBm',fn(m,'dBm'),m],['dBW',fn(w,'dBW'),w]);st.push(`10·lg(${fn(p*1e3)} mW) = ${fn(m)} dBm`)}
+  if(dbm!==undefined){const pw=10**(dbm/10)*1e-3;o.push(['P',fe(pw,'W'),pw],['dBW',fn(dbm-30,'dBW'),dbm-30]);st.push(`P = 10^(${fn(dbm)}/10) mW`)}
+  if(kv!==undefined){if(kv<=0)throw Error(T('ePos'));const g=20*Math.log10(kv);o.push(['Gain (U)',fn(g,'dB'),g]);st.push(`20·lg(${fn(kv)}) = ${fn(g)} dB`)}
+  return o.length?{rows:o,edu:{given:'',fml:'dBm = 10·lg(P/1mW)',step:st.join('; '),note:''}}:undefined}},
+
+{id:'rffilt',cat:'rf',ru:'RC / RL фильтры (ФНЧ / ФВЧ)',en:'RC / RL Filters (LPF / HPF)',hru:'R, C (или L) и рабочая частота f',hen:'R, C (or L) and test frequency f',
+ fml:'fc = 1/(2πRC),  |H_LPF| = 1/√(1+(f/fc)²)',
+ f:[['R','Ом','Ω','R'],['C','Ф','F','F'],['L','Гн','H','H'],['f','Гц','Hz','Hz']],
+ c:([r,c,l,f])=>{if(r===undefined)return;if(r<=0)throw Error(T('eRPos'));if((c!==undefined&&c<=0)||(l!==undefined&&l<=0)||(f!==undefined&&f<0))throw Error(T('ePos'));
+  const w=2*Math.PI,o=[],st=[],hz=lang=='ru'?'Гц':'Hz';let fc;
+  if(c!==undefined){fc=1/(w*r*c);o.push(['fc (RC)',fe(fc,hz),fc,null,{t:'lpf',r,c,l:l||1e-3}]);st.push(`fc = 1/(2πRC) = ${fe(fc,'Hz')}`)}
+  if(l!==undefined){const fl=r/(w*l);if(!fc)fc=fl;o.push(['fc (RL)',fe(fl,hz),fl]);st.push(`fc = R/(2πL) = ${fe(fl,'Hz')}`)}
+  if(fc&&f!==undefined){const hlp=1/Math.sqrt(1+(f/fc)**2),hhp=(f/fc)/Math.sqrt(1+(f/fc)**2);
+   o.push(['|H| ФНЧ/LPF',fn(20*Math.log10(hlp),'dB'),20*Math.log10(hlp)],['|H| ФВЧ/HPF',fn(20*Math.log10(hhp),'dB'),20*Math.log10(hhp)])}
+  return o.length?{rows:o,edu:{given:`R=${fe(r,'Ω')}`+(c?`, C=${fe(c,'F')}`:''),fml:'fc = 1/(2πRC)',step:st.join('; '),note:lang=='ru'?'На частоте fc затухание равно −3.01 дБ':'At fc attenuation is −3.01 dB'}}:undefined}}
+];
+
+const CN_RU=['Чёрный','Коричневый','Красный','Оранжевый','Жёлтый','Зелёный','Синий','Фиолетовый','Серый','Белый','Золотой','Серебряный'],
+CN_EN=['Black','Brown','Red','Orange','Yellow','Green','Blue','Violet','Grey','White','Gold','Silver'],
+CH=['#111','#7a4a21','#e02b2b','#ff8a1f','#f2d21b','#2fa84f','#2f6fe0','#9b4fd0','#8c8c8c','#f4f4f4','#d4af37','#c0c0c0'],TL={1:1,2:2,5:.5,6:.25,7:.1,8:.05,10:5,11:10};
+
+function buildResRow(r){
+ const d=document.createElement('div');d.className='rr';
+ const a=document.createElement('span');a.textContent=r[0];
+ const b=document.createElement('b');b.textContent=r[1];
+ const c=document.createElement('button');c.className='chip';c.textContent=T('toCalc');c.dataset.v=typeof r[2]=='number'||Array.isArray(r[2])?lit(r[2]):'';
+ d.append(a,b,c);
+ if(r[4]){const p=document.createElement('button');p.className='chip';p.textContent=T('toBode');p.dataset.bode=JSON.stringify(r[4]);d.append(p)}
+ return d;
+}
+
+function drawSmith(cvs,sm){
+ const W=cvs.clientWidth||280,H=280,d=devicePixelRatio||1;cvs.width=W*d;cvs.height=H*d;
+ const g=cvs.getContext('2d');g.scale(d,d);const cx=W/2,cy=H/2,R0=Math.min(W,H)/2-16;
+ g.fillStyle='#000';g.fillRect(0,0,W,H);
+ g.strokeStyle='rgba(111,168,224,.28)';g.lineWidth=1;
+ [0,0.5,1,2].forEach(r=>{const cr=R0/(1+r),ccx=cx+R0*r/(1+r);g.beginPath();g.arc(ccx,cy,cr,0,7);g.stroke()});
+ g.beginPath();g.moveTo(cx-R0,cy);g.lineTo(cx+R0,cy);g.stroke();
+ g.save();g.beginPath();g.arc(cx,cy,R0,0,7);g.clip();
+ [-2,-1,-0.5,0.5,1,2].forEach(x=>{const xr=R0/Math.abs(x),xcy=cy-R0/x;g.beginPath();g.arc(cx+R0,xcy,xr,0,7);g.stroke()});
+ g.restore();
+ if(sm){
+  g.strokeStyle='rgba(255,138,76,.55)';g.setLineDash([4,4]);g.beginPath();g.arc(cx,cy,sm.gm*R0,0,7);g.stroke();g.setLineDash([]);
+  const px=cx+sm.g[0]*R0,py=cy-sm.g[1]*R0;g.fillStyle='#ff8a4c';g.beginPath();g.arc(px,py,5,0,7);g.fill();
+  const ix=cx+sm.gin[0]*R0,iy=cy-sm.gin[1]*R0;g.fillStyle='#70b5ff';g.beginPath();g.arc(ix,iy,4.5,0,7);g.fill();
+ }
+}
+
+function renderSch(){
+ const q=($('tFind').value||'').trim().toLowerCase();
+ const list=$('schList');
+ const filtered=SC.filter(c=>(toolCat=='all'||c.cat==toolCat)&&(!q||(c.ru+' '+c.en).toLowerCase().includes(q)));
+ list.innerHTML=filtered.map((c,idx)=>{
+  const hTxt=typeof c.hru=='function'?(lang=='ru'?c.hru():c.hen()):(lang=='ru'?c.hru:c.hen);
+  const fmlTxt=typeof c.fml=='function'?c.fml():c.fml;
+  const fields=typeof c.f=='function'?c.f():c.f;
+  const mHtml=c.modes?'<div class="seg">'+c.modes.map(([mv,mru,men])=>'<button class="chip'+(modes[c.id]==mv?' on':'')+'" data-mode="'+c.id+':'+mv+'">'+(lang=='ru'?mru:men)+'</button>').join('')+'</div>':'';
+  const smHtml=c.id=='smith'?'<canvas id="smithCvs"></canvas>':'';
+  return '<section class="card" data-id="'+c.id+'"><div class="card-h"><h3>'+(lang=='ru'?c.ru:c.en)+'</h3><span class="badge '+(c.cat=='rf'?'rf':'')+'">'+(c.cat=='rf'?'RF':'ТОЭ')+'</span></div><div class="card-b"'+(idx>0&&!q?' hidden':'')+'>'+mHtml+'<p class="mu">'+hTxt+'</p><div class="fml mono">'+fmlTxt+'</div><div class="fg'+(fields.length==1?' one':'')+'">'+fields.map(([n,ur,ue])=>'<label>'+n+(ur&&!c.raw?', '+(lang=='ru'?ur:ue):'')+'<input class="cvin mono" autocomplete="off" spellcheck="false" placeholder="'+(c.raw&&ur?ur:'—')+'"></label>').join('')+'</div>'+smHtml+'<div class="out"></div></div></section>';
+ }).join('')
+ +((toolCat=='all'||toolCat=='toe')&&(!q||'резистор resistor color код маркировка'.includes(q))?'<section class="card" data-id="rescode"><div class="card-h"><h3>'+(lang=='ru'?'Цветовая маркировка резисторов':'Resistor Color Code')+'</h3><span class="badge">ТОЭ</span></div><div class="card-b" hidden><div class="row"><select class="sel" id="rb" aria-label="Bands"><option value="4">'+T('bands')[0]+'</option><option value="5">'+T('bands')[1]+'</option></select></div><div class="sw" id="rsw"></div><div class="fg" id="rsel"></div><div class="out" id="rout"></div></div></section>':'');
+ if($('rb')){$('rb').onchange=rcUI;$('rsel').onchange=rc;rcUI()}
+ if($('smithCvs'))drawSmith($('smithCvs'),null);
+}
+
+$('schList').onclick=e=>{
+ const mBtn=e.target.closest('[data-mode]');
+ if(mBtn){const[id,mv]=mBtn.dataset.mode.split(':');modes[id]=mv;renderSch();return}
+ const h=e.target.closest('.card-h');if(h){h.nextElementSibling.hidden=!h.nextElementSibling.hidden;if($('smithCvs')&&!h.nextElementSibling.hidden)drawSmith($('smithCvs'),null);return}
+ const bBtn=e.target.closest('[data-bode]');
+ if(bBtn){const p=JSON.parse(bBtn.dataset.bode);$('bType').value=p.t;$('bR').value=String(p.r);$('bCval').value=String(p.c);$('bLval').value=String(p.l);setPlotMode('bode');tab('plot');return}
+ const vBtn=e.target.closest('[data-v]');if(vBtn&&vBtn.dataset.v){tab('calc');ins(vBtn.dataset.v)}
+};
+$('schList').oninput=e=>{
+ const cd=e.target.closest('.card[data-id]');if(!cd||cd.dataset.id=='rescode')return;
+ const item=SC.find(x=>x.id==cd.dataset.id),o=cd.querySelector('.out'),fields=typeof item.f=='function'?item.f():item.f;
+ try{
+  const vals=[...cd.querySelectorAll('input')].map((i,idx)=>item.raw?i.value.trim():(i.value.trim()?parseUnit(i.value,fields[idx][3]):undefined));
+  const resObj=item.c(vals);
+  if(!resObj){o.innerHTML='';return}
+  o.replaceChildren();
+  if(resObj.edu){const ed=document.createElement('div');ed.className='edu mono';
+   ed.innerHTML=(resObj.edu.given?`<div><b>${T('given')}</b> ${resObj.edu.given}</div>`:'')+`<div><b>${T('formula')}</b> ${resObj.edu.fml}</div>`+(resObj.edu.step?`<div><b>${T('calcStep')}</b> ${resObj.edu.step}</div>`:'')+(resObj.edu.note?`<div><b>${T('note')}</b> ${resObj.edu.note}</div>`:'');
+   o.append(ed)}
+  if(resObj.smith&&$('smithCvs'))drawSmith($('smithCvs'),resObj.smith);
+  resObj.rows.forEach(r=>o.append(buildResRow(r)));
+ }catch(x){o.innerHTML='<div class="errt">'+x.message+'</div>'}
+};
+
+function rcUI(){const n=+$('rb').value,D=n==4?[4,7,2,10]:[4,7,0,1,1],lab=n==4?T('bandLabs4'):T('bandLabs5'),CN=lang=='ru'?CN_RU:CN_EN;
+ $('rsel').innerHTML=lab.map((t,i)=>{const L=i<n-2?[0,1,2,3,4,5,6,7,8,9]:i==n-2?[0,1,2,3,4,5,6,7,8,9,10,11]:Object.keys(TL).map(Number);
+  return'<label>'+t+'<select class="sel">'+L.map(k=>'<option value="'+k+'"'+(k==D[i]?' selected':'')+'>'+CN[k]+'</option>').join('')+'</select></label>'}).join('');rc()}
+function rc(){const s=[...document.querySelectorAll('#rsel select')].map(x=>+x.value),n=s.length,m=s[n-2],t=s[n-1];
+ $('rsw').innerHTML=s.map(k=>'<i style="background:'+CH[k]+'"></i>').join('');
+ const val=+(+s.slice(0,n-2).join('')*(m<10?10**m:m==10?.1:.01)).toPrecision(8);
+ $('rout').replaceChildren(buildResRow(['R ±'+TL[t]+'%',fe(val,lang=='ru'?'Ом':'Ω'),val]))}
+
+$('tFind').oninput=renderSch;
+[$('fAll'),$('fToe'),$('fRf')].forEach(b=>b.onclick=()=>{toolCat=b.dataset.cat;[$('fAll'),$('fToe'),$('fRf')].forEach(x=>x.classList.toggle('on',x==b));renderSch()});
+
+/* ---------- график (y=f(x) и АЧХ/ФЧХ Bode) ---------- */
+let PL;
+const PCOLS=['#ff8a4c','#5ad89c','#70b5ff','#e88bff'];
+function setPlotMode(m){plotMode=m;$('pmFx').classList.toggle('on',m=='fx');$('pmBode').classList.toggle('on',m=='bode');$('plotFxBox').hidden=m!='fx';$('plotBodeBox').hidden=m!='bode';if(curTab=='plot')plot()}
+$('pmFx').onclick=()=>setPlotMode('fx');$('pmBode').onclick=()=>setPlotMode('bode');
+
+function plotBode(){
+ const c=$('cvs'),W=c.clientWidth,H=260,d=devicePixelRatio||1,inf=$('pi'),pst=$('pStats');if(!W)return;
+ c.width=W*d;c.height=H*d;const g=c.getContext('2d');g.scale(d,d);
+ let r,C,L;try{r=parseUnit($('bR').value,'R');C=parseUnit($('bCval').value,'F');L=parseUnit($('bLval').value,'H')}catch(x){inf.textContent=x.message;return}
+ if(!(r>0&&C>0&&L>0)){inf.textContent=T('ePos');return}
+ const tp=$('bType').value,fc=tp=='rlc'?1/(2*Math.PI*Math.sqrt(L*C)):1/(2*Math.PI*r*C);
+ const f0=fc*0.02,f1=fc*50,lf0=Math.log10(f0),lf1=Math.log10(f1),n=Math.min(400,W);
+ const fs=[],mags=[],phs=[];
+ for(let i=0;i<=n;i++){
+  const f=10**(lf0+(lf1-lf0)*i/n),w=2*Math.PI*f;fs.push(f);
+  let re=1,im=0;
+  if(tp=='lpf'){const x=w*r*C;re=1/(1+x*x);im=-x/(1+x*x)}
+  else if(tp=='hpf'){const x=w*r*C;re=(x*x)/(1+x*x);im=x/(1+x*x)}
+  else{const x=w*L-1/(w*C),d2=r*r+x*x;re=(r*r)/d2;im=-(r*x)/d2}
+  mags.push(20*Math.log10(Math.max(1e-6,Math.hypot(re,im))));
+  phs.push(Math.atan2(im,re)*180/Math.PI);
+ }
+ g.fillStyle='#000';g.fillRect(0,0,W,H);
+ const X=i=>i/n*W,Ym=db=>H-(db+40)/45*H,Yp=ph=>H-(ph+95)/190*H;
+ g.font='10.5px ui-monospace,Menlo,Consolas,monospace';g.fillStyle='#8a97a8';g.strokeStyle='rgba(111,168,224,.2)';g.lineWidth=1;
+ [-30,-20,-10,-3,0].forEach(db=>{const y=Ym(db);g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();g.fillText(db+'dB',4,y-3)});
+ g.strokeStyle='#ff8a4c';g.lineWidth=2;g.beginPath();mags.forEach((m,i)=>i?g.lineTo(X(i),Ym(m)):g.moveTo(X(i),Ym(m)));g.stroke();
+ g.strokeStyle='#70b5ff';g.lineWidth=1.6;g.beginPath();phs.forEach((p,i)=>i?g.lineTo(X(i),Yp(p)):g.moveTo(X(i),Yp(p)));g.stroke();
+ pst.textContent=`fc/f₀ = ${fe(fc,'Hz')}`;
+ PL={mode:'bode',c,g,img:g.getImageData(0,0,c.width,c.height),fs,mags,phs,X,Ym,Yp,W,H,n};inf.textContent=T('bodeDrag');
+}
+
+function plot(){
+ if(plotMode=='bode'){plotBode();return}
+ const c=$('cvs'),W=c.clientWidth,H=260,d=devicePixelRatio||1,inf=$('pi'),pst=$('pStats');if(!W)return;
+ c.width=W*d;c.height=H*d;const g=c.getContext('2d');g.scale(d,d);
+ let x0,x1;try{x0=R(ev($('px0').value));x1=R(ev($('px1').value))}catch(e){}
+ if(!(x1>x0)||!isFinite(x0+x1)){inf.textContent=T('badX');pst.textContent='';return}
+ const exprs=$('pf').value.split(';').map(s=>s.replace(/^\s*y\s*=/,'').trim()).filter(Boolean).slice(0,4);
+ if(!exprs.length)return;
+ const n=Math.min(600,Math.ceil(W)),old=vars.x,xs=[],series=[];let err='';
+ for(let i=0;i<=n;i++)xs.push(x0+(x1-x0)*i/n);
+ exprs.forEach(f=>{const ys=[];for(let i=0;i<=n;i++){vars.x=xs[i];let y=NaN;try{y=ev(f);if(typeof y!='number')y=NaN}catch(e){err=e.message}ys.push(y)}series.push(ys)});
+ if(old===undefined)delete vars.x;else vars.x=old;
+ const ok=series.flat().filter(isFinite);if(ok.length<2){inf.textContent=err||T('noPts');pst.textContent='';return}
+ const s=ok.slice().sort((a,b)=>a-b),q=Math.floor(s.length*.02);let y0=s[q],y1=s[s.length-1-q];if(y0==y1){y0-=1;y1+=1}const pd=(y1-y0)*.1;y0-=pd;y1+=pd;
+ const X=x=>(x-x0)/(x1-x0)*W,Y=y=>H-(y-y0)/(y1-y0)*H,
+ st=(a,b)=>{const r=(b-a)/5,m=10**Math.floor(Math.log10(r)),u=r/m;return(u<1.5?1:u<3.5?2:u<7.5?5:10)*m},sx=st(x0,x1),sy=st(y0,y1);
+ g.fillStyle='#000';g.fillRect(0,0,W,H);
+ g.font='11px ui-monospace,Menlo,Consolas,monospace';g.fillStyle='#8a97a8';g.lineWidth=1;g.strokeStyle='rgba(111,168,224,.2)';
+ for(let v=Math.ceil(x0/sx)*sx;v<=x1;v+=sx){g.beginPath();g.moveTo(X(v),0);g.lineTo(X(v),H);g.stroke();g.fillText(+v.toPrecision(3),X(v)+3,H-4)}
+ for(let v=Math.ceil(y0/sy)*sy;v<=y1;v+=sy){g.beginPath();g.moveTo(0,Y(v));g.lineTo(W,Y(v));g.stroke();g.fillText(+v.toPrecision(3),3,Y(v)-3)}
+ g.strokeStyle='rgba(238,243,250,.55)';g.beginPath();if(x0<0&&x1>0){g.moveTo(X(0),0);g.lineTo(X(0),H)}if(y0<0&&y1>0){g.moveTo(0,Y(0));g.lineTo(W,Y(0))}g.stroke();
+ series.forEach((ys,si)=>{g.strokeStyle=PCOLS[si%4];g.lineWidth=2;g.lineJoin='round';g.beginPath();let up=false;
+  ys.forEach((y,i)=>{if(!isFinite(y)){up=false;return}if(up&&Math.abs(y-ys[i-1])<(y1-y0)*1.5)g.lineTo(X(xs[i]),Y(y));else g.moveTo(X(xs[i]),Y(y));up=true});g.stroke()});
+ const yMain=series[0].filter(isFinite),zeros=[];
+ for(let i=1;i<=n;i++)if(isFinite(series[0][i-1])&&isFinite(series[0][i])&&series[0][i-1]*series[0][i]<=0)zeros.push(+((xs[i-1]+xs[i])/2).toPrecision(3));
+ pst.textContent=`min≈${fmtNum(Math.min(...yMain))}  max≈${fmtNum(Math.max(...yMain))}`+(zeros.length?`  f(x)=0: ${zeros.slice(0,4).join(', ')}`:'');
+ PL={mode:'fx',c,g,img:g.getImageData(0,0,c.width,c.height),xs,series,X,Y,W,H,n};inf.textContent=T('plotDrag')+' · '+T('angles')+ag}
+$('cvs').onpointermove=$('cvs').onpointerdown=e=>{if(!PL)return;const r=PL.c.getBoundingClientRect(),i=Math.max(0,Math.min(PL.n,Math.round((e.clientX-r.left)/PL.W*PL.n)));
+ PL.g.putImageData(PL.img,0,0);
+ if(PL.mode=='bode'){const px=PL.X(i);PL.g.strokeStyle='rgba(238,243,250,.7)';PL.g.lineWidth=1;PL.g.beginPath();PL.g.moveTo(px,0);PL.g.lineTo(px,PL.H);PL.g.stroke();
+  $('pi').textContent=`f=${fe(PL.fs[i],'Hz')}  |H|=${PL.mags[i].toFixed(2)} dB  φ=${PL.phs[i].toFixed(1)}°`;return}
+ const{g,xs,series,X,Y,H}=PL;g.strokeStyle='rgba(238,243,250,.7)';g.lineWidth=1;g.beginPath();g.moveTo(X(xs[i]),0);g.lineTo(X(xs[i]),H);g.stroke();
+ const vals=series.map((ys,si)=>{const y=ys[i];if(isFinite(y)){g.fillStyle=PCOLS[si%4];g.beginPath();g.arc(X(xs[i]),Y(y),4.5,0,7);g.fill()}return'y'+(series.length>1?si+1:'')+'='+(isFinite(y)?fmtNum(y):'—')});
+ $('pi').textContent='x = '+fmtNum(xs[i])+'   '+vals.join('  ')};
+$('pg').onclick=plot;$('bDraw').onclick=plot;$('plot').onchange=plot;addEventListener('resize',()=>{if(!$('plot').hidden)plot()});
+$('pPng').onclick=$('bPng').onclick=()=>{const a=document.createElement('a');a.download='plot.png';a.href=$('cvs').toDataURL('image/png');a.click()};
+
+/* копирование, история, справка, вибро */
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1500)}
+async function copyTxt(t){let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(x){}a.remove()}toast(ok?T('copied'):T('copyFail'))}
+$('bC').onclick=()=>{const r=res.textContent,x=inp.value.trim();if(res.classList.contains('err')||!x&&r=='0'){toast(T('nothing'));return}
+ copyTxt((x?x+' = ':'')+r+(sub.textContent.startsWith(T('polar'))?'  ('+sub.textContent.slice(T('polar').length)+')':''))};
+function renderHL(){const l=$('hl');l.replaceChildren(...hist.map((h,i)=>{const d=document.createElement('div'),a=document.createElement('span'),b=document.createElement('b'),c=document.createElement('button');d.className='hr';a.className='e';a.textContent=h.e;a.dataset.u=i;b.textContent='= '+fmtNum(h.v);c.className='chip';c.innerHTML=SVG_COPY;c.dataset.c=i;c.setAttribute('aria-label',T('copy'));d.append(a,b,c);return d}).reverse());if(!hist.length)l.textContent=T('empty')}
+$('hl').onclick=e=>{const b=e.target.closest('[data-c]'),u=e.target.closest('[data-u]');
+ if(b){const h=hist[b.dataset.c];if(h)copyTxt(h.e+' = '+fmtNum(h.v));return}
+ if(u){const h=hist[u.dataset.u];if(h){inp.value=h.e;done=false;pv();$('hd').close()}}};
+$('hClr').onclick=()=>{hist=[];renderHist();save()};
+$('bH').onclick=()=>{renderHL();$('hd').showModal()};$('bQ').onclick=()=>$('hp').showModal();
+$('hX').onclick=()=>$('hd').close();$('pX').onclick=()=>$('hp').close();
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target==d)d.close()}));
+$('hp').addEventListener('click',e=>{const x=e.target.dataset.x;if(x){inp.value=x;done=false;$('hp').close();tab('calc');run()}});
+$('bV').onclick=()=>{vib=!vib;$('bV').classList.toggle('on',vib);if(vib&&navigator.vibrate)navigator.vibrate(18);save()};
+$('bV').classList.toggle('on',vib);if(!navigator.vibrate)$('bV').hidden=true;
+document.addEventListener('click',e=>{if(vib&&navigator.vibrate&&e.target.closest('button'))navigator.vibrate(8)});
+
+/* язык RU / EN */
+function applyLang(){
+ document.documentElement.lang=lang;document.title=T('title');$('bL').textContent=lang.toUpperCase();
+ $('bK').title=$('bK').ariaLabel=T('kb');$('bV').title=$('bV').ariaLabel=T('vib');
+ $('bH').title=$('bH').ariaLabel=T('hist');$('bQ').title=$('bQ').ariaLabel=T('help');$('bC').title=$('bC').ariaLabel=T('copy');
+ const[t1,t2,t3,t4]=T('tabs');$('tCalc').textContent=t1;$('tSch').textContent=t2;$('tPlot').textContent=t3;$('tConv').textContent=t4;
+ $('tFind').placeholder=T('findPh');const[c1,c2,c3]=T('cats');$('fAll').textContent=c1;$('fToe').textContent=c2;$('fRf').textContent=c3;
+ $('pg').textContent=T('build');$('pmBode').textContent=T('bodeBtn');$('bDraw').textContent=T('bodeDraw');
+ $('hTitle').textContent=T('hist');$('hClr').textContent=T('clr');
+ $('pTitle').textContent=T('help');$('pBody').innerHTML=T('guide');$('pTry').textContent=T('tryTxt');
+ draw();renderSI();renderCat();renderSch();renderHist();pv();if(curTab=='plot')plot();
+}
+$('bL').onclick=()=>{lang=lang=='ru'?'en':'ru';applyLang();save()};
+
+/* PWA: иконка и манифест (blob) */
+const SVGI='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#000"/><path d="M64 128h384M64 256h384M64 384h384M128 64v384M256 64v384M384 64v384" stroke="#6fa8e0" stroke-opacity=".28" stroke-width="3"/><path d="M64 256C128 96 192 96 256 256S384 416 448 256" fill="none" stroke="#ff8a4c" stroke-width="30" stroke-linecap="round"/></svg>');
+document.head.insertAdjacentHTML('beforeend','<link rel="icon" href="'+SVGI+'">');
+try{const mf={name:T('title'),short_name:T('appTitle'),start_url:location.href.split('#')[0],display:'standalone',background_color:'#000000',theme_color:'#000000',icons:[{src:SVGI,sizes:'any',type:'image/svg+xml',purpose:'any'}]},
+ l=document.createElement('link');l.rel='manifest';l.href=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:'application/manifest+json'}));document.head.append(l);
+ const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=180;c.getContext('2d').drawImage(im,0,0,180,180);const a=document.createElement('link');a.rel='apple-touch-icon';a.href=c.toDataURL('image/png');document.head.append(a)}catch(e){}};im.src=SVGI}catch(e){}
+
+applyLang();tab('calc');
+if(matchMedia('(pointer:fine)').matches)inp.focus();
+</script>
+</body>
+</html>
