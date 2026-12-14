@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#060907" id="metaTheme">
+  <meta name="theme-color" content="#0f0f11" id="metaTheme">
   <meta name="color-scheme" content="dark light">
-  <title>BilimHub — Ғылыми-инженерлік және оқу платформасы</title>
-  <meta name="description" content="BilimHub: научный калькулятор, ТОЭ и RF-расчёты, физические симуляторы, таблица Менделеева и 3D-молекулы, редактор кода и астрономический симулятор орбит.">
+  <title>Scientific Hub — Научно-техническая платформа</title>
+  <meta name="description" content="Scientific Hub: научный калькулятор, ТОЭ и RF-расчёты, физические симуляторы, таблица Менделеева и 3D-молекулы, редактор кода и астрономический симулятор орбит.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="BilimHub — Ғылым және инженерия платформасы">
+  <meta property="og:title" content="Scientific Hub — Научно-техническая платформа">
   <meta property="og:description" content="Единая научно-техническая платформа: Engineering, Physics, Chemistry, Programming и Astronomy.">
   <meta property="og:url" content="https://engcalc-app.github.io/engineering-calculator/">
   <link rel="canonical" href="https://engcalc-app.github.io/engineering-calculator/">
@@ -16,22 +16,22 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2322c55e' stroke-width='2.2'%3E%3Cpath d='M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5'/%3E%3C/svg%3E">
   <style>
 :root {
-  --bg: #f4f7f5;
+  --bg: #f6f6f7;
   --surface: #ffffff;
-  --surface-2: #eef3ef;
-  --ink: #111827;
-  --muted: #5b6770;
-  --accent: #15803d;
-  --accent-hover: #166534;
-  --accent-soft: #dcfce7;
+  --surface-2: #ededf0;
+  --ink: #111113;
+  --muted: #62626b;
+  --accent: #111113;
+  --accent-hover: #27272a;
+  --accent-soft: rgba(17, 17, 19, 0.08);
   --accent-ink: #ffffff;
-  --border: #dce5df;
-  --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
-  --shadow-lg: 0 10px 28px rgba(15, 23, 42, 0.08);
-  --ok: #15803d;
-  --warn: #b45309;
-  --err: #dc2626;
-  --radius: 16px;
+  --border: #e2e2e6;
+  --shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.08);
+  --ok: #22c55e;
+  --warn: #f59e0b;
+  --err: #ef4444;
+  --radius: 14px;
   --radius-sm: 10px;
   --sidebar-w: 248px;
   --topbar-h: 60px;
@@ -39,16 +39,16 @@
 }
 
 :root[data-theme="dark"] {
-  --bg: #060907;
-  --surface: #0d1310;
-  --surface-2: #131d18;
-  --ink: #f1f6f3;
-  --muted: #8fa698;
-  --accent: #22c55e;
-  --accent-hover: #16a34a;
-  --accent-soft: rgba(34, 197, 94, 0.15);
-  --accent-ink: #032210;
-  --border: #1e2d24;
+  --bg: #0f0f11;
+  --surface: #18181b;
+  --surface-2: #222226;
+  --ink: #f4f4f5;
+  --muted: #a1a1aa;
+  --accent: #ffffff;
+  --accent-hover: #e4e4e7;
+  --accent-soft: rgba(255, 255, 255, 0.11);
+  --accent-ink: #0f0f11;
+  --border: #2c2c32;
   --shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
   --shadow-lg: 0 14px 34px rgba(0, 0, 0, 0.6);
   --ok: #4ade80;
@@ -1362,14 +1362,33 @@ html, body {
   }
 }
 
+/* Executive Monochrome Polish */
+.hub-card, .eng-box, .tool-card {
+  transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+.hub-card:hover, .tool-card:hover {
+  border-color: var(--muted);
+}
+.btn-chip {
+  letter-spacing: -0.01em;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.btn-chip.on, .btn-chip.active {
+  font-weight: 600;
+}
+.dash-hero {
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
 </style>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
   <div id="app"></div>
   <noscript>
-    <main style="max-width:760px;margin:40px auto;padding:20px;font-family:system-ui,sans-serif;color:#f1f6f3;background:#060907">
-      <h1>BilimHub</h1>
+    <main style="max-width:760px;margin:40px auto;padding:20px;font-family:system-ui,sans-serif;color:#f1f6f3;background:#0f0f11">
+      <h1>Scientific Hub</h1>
       <p>Для работы интерактивных расчётов, графиков и симуляторов включите JavaScript.</p>
       <ul>
         <li><strong>Engineering:</strong> научный калькулятор, комплексные числа, ТОЭ, RLC, диаграмма Смита, конвертер единиц.</li>
@@ -1391,7 +1410,7 @@ const __S = {};
 
 const DICT = {
   kz: {
-    appName: 'BilimHub',
+    appName: 'Scientific Hub',
     appTagline: 'Ғылыми-инженерлік платформа',
     searchPlaceholder: 'Құралдар, формулалар, элементтер іздеу...',
     searchEmpty: 'Ештеңе табылмады',
@@ -1403,7 +1422,7 @@ const DICT = {
     settings: 'Баптаулар',
     close: 'Жабу',
     dashboard: 'Басты бет',
-    dashTitle: 'BilimHub',
+    dashTitle: 'Scientific Hub',
     dashSub: 'Есептеу, модельдеу, бағдарламалау және ғылымды зерттеуге арналған бірыңғай орта',
     directions: 'Бағыттар мен құралдар',
     recent: 'Соңғы ашылғандар',
@@ -1465,19 +1484,19 @@ const DICT = {
     moduleRoadmap: 'Бұл бөлім белсенді әзірлену үстінде.'
   },
   ru: {
-    appName: 'BilimHub',
+    appName: 'Scientific Hub',
     appTagline: 'Научно-техническая платформа',
     searchPlaceholder: 'Поиск инструментов, формул, элементов, объектов...',
     searchEmpty: 'Ничего не найдено',
     eduMode: 'Учебный режим',
     eduHint: 'Показывать формулы и пошаговое решение',
     theme: 'Тема',
-    themeLight: 'Светлая (бело-зелёная)',
-    themeDark: 'Тёмная (чёрно-зелёная)',
+    themeLight: 'Светлая (минимализм)',
+    themeDark: 'Тёмно-серая (графит)',
     settings: 'Настройки',
     close: 'Закрыть',
     dashboard: 'Главная панель',
-    dashTitle: 'BilimHub',
+    dashTitle: 'Scientific Hub',
     dashSub: 'Единая среда для расчётов, моделирования, программирования и изучения науки',
     directions: 'Направления и инструменты',
     recent: 'Недавно использованные',
@@ -1539,19 +1558,19 @@ const DICT = {
     moduleRoadmap: 'Раздел находится в активной разработке.'
   },
   en: {
-    appName: 'BilimHub',
+    appName: 'Scientific Hub',
     appTagline: 'Science & Engineering Platform',
     searchPlaceholder: 'Search tools, formulas, elements, objects...',
     searchEmpty: 'No matches found',
     eduMode: 'Learning Mode',
     eduHint: 'Show formulas and step-by-step derivations',
     theme: 'Theme',
-    themeLight: 'Light (White & Green)',
-    themeDark: 'Dark (Black & Green)',
+    themeLight: 'Light (Minimal)',
+    themeDark: 'Dark Charcoal',
     settings: 'Settings',
     close: 'Close',
     dashboard: 'Dashboard',
-    dashTitle: 'BilimHub',
+    dashTitle: 'Scientific Hub',
     dashSub: 'Unified workspace for calculations, simulation, coding, and scientific discovery',
     directions: 'Disciplines & Tools',
     recent: 'Recently Used',
@@ -1745,7 +1764,8 @@ async function loadStateFromTelegramCloud() {
   try {
     if (raw.scihub_prefs) {
       const p = JSON.parse(raw.scihub_prefs);
-      if (p.lang === 'kz' || p.lang === 'ru' || p.lang === 'en') patch.lang = p.lang;
+      if (p.lang === 'ru' || p.lang === 'en') patch.lang = p.lang;
+      else if (p.lang === 'kz') patch.lang = 'ru';
       if (p.theme === 'dark' || p.theme === 'light') patch.theme = p.theme;
       if (typeof p.eduMode === 'boolean') patch.eduMode = p.eduMode;
     }
@@ -1787,7 +1807,7 @@ async function loadStateFromTelegramCloud() {
 const STORAGE_KEY = 'scihub_v1';
 const LEGACY_KEY = 'ecalc';
 
-const autoLang = 'kz';
+const autoLang = 'ru';
 
 const DEFAULT_STATE = {
   lang: autoLang,
@@ -1949,7 +1969,7 @@ class Store {
 
   exportWorkspace() {
     return JSON.stringify({
-      app: 'BilimHub',
+      app: 'Scientific Hub',
       version: 1,
       exportedAt: new Date().toISOString(),
       favorites: this.state.favorites,
@@ -3402,7 +3422,7 @@ function mountPlotter(root, { engine, lang, theme, bodePreset = null }) {
     }
 
     const dk = theme === 'dark';
-    g.fillStyle = dk ? '#0b110e' : '#ffffff';
+    g.fillStyle = dk ? '#121215' : '#ffffff';
     g.fillRect(0, 0, W, H);
     const X = (i) => (i / n) * W;
     const Ym = (db) => H - ((db + 40) / 45) * H;
@@ -3496,7 +3516,7 @@ function mountPlotter(root, { engine, lang, theme, bodePreset = null }) {
     };
     const sx = st(x0, x1), sy = st(y0, y1);
     const dk = theme === 'dark';
-    g.fillStyle = dk ? '#0b110e' : '#ffffff';
+    g.fillStyle = dk ? '#121215' : '#ffffff';
     g.fillRect(0, 0, W, H);
     g.font = '11px ui-monospace,Menlo,Consolas,monospace';
     g.fillStyle = dk ? '#8fa397' : '#5b6770';
@@ -3940,9 +3960,9 @@ function mountTools(root, { engine, category, lang, eduMode, theme, onToCalc, on
     const g = cvs.getContext('2d'); g.scale(d, d);
     const cx = W / 2, cy = H / 2, R0 = Math.min(W, H) / 2 - 16;
     const dk = theme === 'dark';
-    g.fillStyle = dk ? '#0b110e' : '#ffffff';
+    g.fillStyle = dk ? '#121215' : '#ffffff';
     g.fillRect(0, 0, W, H);
-    g.strokeStyle = dk ? 'rgba(34,197,94,0.28)' : 'rgba(21,128,61,0.22)';
+    g.strokeStyle = dk ? 'rgba(255,255,255,0.16)' : 'rgba(17,17,19,0.14)';
     g.lineWidth = 1;
     [0, 0.5, 1, 2].forEach((r) => { const cr = R0 / (1 + r), ccx = cx + (R0 * r) / (1 + r); g.beginPath(); g.arc(ccx, cy, cr, 0, 7); g.stroke(); });
     g.beginPath(); g.moveTo(cx - R0, cy); g.lineTo(cx + R0, cy); g.stroke();
@@ -4052,7 +4072,7 @@ function mountTools(root, { engine, category, lang, eduMode, theme, onToCalc, on
       if (!res) { out.innerHTML = ''; return; }
       const rowsHtml = res.rows.map(([k, v, num, _, bode]) => {
         const valLit = typeof num === 'number' || Array.isArray(num) ? engine.lit(num) : '';
-        return `<div class="eng-rr"><span>${k}</span><b>${v}</b>${valLit ? `<button class="btn-chip" data-calc="${valLit}">${L3(lang, 'Калькуляторға', 'В калькулятор', 'To Calc')}</button>` : ''}${bode ? `<button class="btn-chip" data-bode='${JSON.stringify(bode)}'>Bode</button>` : ''}</div>`;
+        return `<div class="eng-rr"><span>${k}</span><b>${v}</b>${valLit ? `<button class="btn-chip" data-calc="${valLit}">${L3(lang, 'Калькуляторға', 'В калькулятор', 'To Calc')}</button>` : ''}${bode ? `<button class="btn-chip" data-bode='${JSON.stringify(bode)}'>${L3(lang, 'АЧХ', 'АЧХ', 'Bode')}</button>` : ''}</div>`;
       }).join('');
       const eduHtml = eduMode && res.edu ? `<div class="eng-edu">${res.edu.given ? `<div><b>${L3(lang, 'Берілгені:', 'Дано:', 'Given:')}</b> ${res.edu.given}</div>` : ''}<div><b>${L3(lang, 'Формула:', 'Формула:', 'Formula:')}</b> <span class="mono">${res.edu.fml}</span></div>${res.edu.step ? `<div><b>${L3(lang, 'Есептеу:', 'Расчёт:', 'Steps:')}</b> ${res.edu.step}</div>` : ''}${res.edu.note ? `<div><b>${L3(lang, 'Қорытынды:', 'Вывод:', 'Note:')}</b> ${res.edu.note}</div>` : ''}</div>` : '';
       out.innerHTML = rowsHtml + eduHtml;
@@ -4473,7 +4493,7 @@ function mountPhysicsSimulator(root, { lang, theme, eduMode }) {
     const W = cvs.clientWidth || 500, H = 260, d = window.devicePixelRatio || 1;
     cvs.width = W * d; cvs.height = H * d;
     const g = cvs.getContext('2d'); g.scale(d, d);
-    g.fillStyle = dk ? '#0b110e' : '#ffffff';
+    g.fillStyle = dk ? '#121215' : '#ffffff';
     g.fillRect(0, 0, W, H);
 
     if (simMode === 'projectile') {
@@ -4516,7 +4536,7 @@ function mountPhysicsSimulator(root, { lang, theme, eduMode }) {
     const CW = chart.clientWidth || 500, CH = 160;
     chart.width = CW * d; chart.height = CH * d;
     const cg = chart.getContext('2d'); cg.scale(d, d);
-    cg.fillStyle = dk ? '#0b110e' : '#ffffff';
+    cg.fillStyle = dk ? '#121215' : '#ffffff';
     cg.fillRect(0, 0, CW, CH);
 
     if (history.length > 1) {
@@ -4664,7 +4684,7 @@ function drawElectricField(cvs, { q1, q2, theme }) {
   cvs.width = W * d; cvs.height = H * d;
   const g = cvs.getContext('2d'); g.scale(d, d);
   const dk = theme === 'dark';
-  g.fillStyle = dk ? '#0b110e' : '#ffffff';
+  g.fillStyle = dk ? '#121215' : '#ffffff';
   g.fillRect(0, 0, W, H);
 
   const c1 = { x: W * 0.34, y: H / 2, q: q1 };
@@ -4719,7 +4739,7 @@ function drawOpticsSnell(cvs, { n1, n2, theta1Deg, theme }) {
   const dk = theme === 'dark';
 
   // Medium 1 (top) and Medium 2 (bottom)
-  g.fillStyle = dk ? '#0b110e' : '#ffffff';
+  g.fillStyle = dk ? '#121215' : '#ffffff';
   g.fillRect(0, 0, W, H / 2);
   g.fillStyle = dk ? 'rgba(34,197,94,0.1)' : 'rgba(21,128,61,0.08)';
   g.fillRect(0, H / 2, W, H / 2);
@@ -6219,7 +6239,7 @@ function mountMolecularViewer(mount, lang, theme, eduMode) {
               ${MOLECULES.map((m) => `<option value="${m.id}">${m.formula} — ${(m[lang] || m.ru || m.en)}</option>`).join('')}
             </select>
           </label>
-          <label>${L3(lang, 'Масштаб (Zoom)', 'Масштаб (Zoom)', 'Zoom')}
+          <label>${L3(lang, 'Масштаб', 'Масштаб', 'Zoom')}
             <input class="eng-in" id="molZoom" type="range" min="0.5" max="2.2" step="0.05" value="1">
           </label>
         </div>
@@ -7802,7 +7822,7 @@ function mountAlgorithms(mount, lang) {
       </div>
 
       <div class="eng-box">
-        <h3 style="margin:0 0 8px;font-size:15px">${L3(lang, 'RegEx-тестер', 'RegEx-тестер', 'RegEx Tester')}</h3>
+        <h3 style="margin:0 0 8px;font-size:15px">${L3(lang, 'Тестер RegEx', 'Тестер RegEx', 'RegEx Tester')}</h3>
         <div class="eng-fg">
           <label>${L3(lang, 'Үлгі', 'Шаблон', 'Pattern')}<input class="eng-in mono" id="rxPat" value="\\b[A-Z][a-z]+\\d*\\b"></label>
           <label>${L3(lang, 'Жалаушалар', 'Флаги', 'Flags')}<input class="eng-in mono" id="rxFlg" value="g"></label>
@@ -10560,13 +10580,13 @@ const ICON_MENU = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
   const meta = document.getElementById('metaTheme');
-  if (meta) meta.content = theme === 'dark' ? '#0b110e' : '#f4f7f5';
+  if (meta) meta.content = theme === 'dark' ? '#0f0f11' : '#f6f6f7';
 }
 
 function renderApp() {
   const state = store.get();
   applyTheme(state.theme);
-  document.documentElement.lang = state.lang === 'kz' ? 'kk' : state.lang;
+  document.documentElement.lang = state.lang;
   const route = parseHash(location.hash);
   syncTelegramBackButton(route.hub === 'dashboard');
 
@@ -10629,7 +10649,7 @@ function renderApp() {
       </div>
       <div class="setting-row">
         <span>${t('langName')}</span>
-        <button class="btn-chip" id="dlgLang">${state.lang === 'kz' ? 'Қазақша' : state.lang === 'ru' ? 'Русский' : 'English'}</button>
+        <button class="btn-chip" id="dlgLang">${state.lang === 'ru' ? 'Русский' : 'English'}</button>
       </div>
       <div class="setting-row">
         <span>${t('eduMode')}</span>
@@ -10725,7 +10745,7 @@ function renderApp() {
 
   // Topbar controls
   document.getElementById('btnEdu').addEventListener('click', () => store.update({ eduMode: !store.get().eduMode }));
-  const cycleLang = (cur) => (cur === 'kz' ? 'ru' : cur === 'ru' ? 'en' : 'kz');
+  const cycleLang = (cur) => (cur === 'ru' ? 'en' : 'ru');
   document.getElementById('btnLang').addEventListener('click', () => store.update({ lang: cycleLang(store.get().lang) }));
   document.getElementById('btnTheme').addEventListener('click', () => store.update({ theme: store.get().theme === 'dark' ? 'light' : 'dark' }));
 
